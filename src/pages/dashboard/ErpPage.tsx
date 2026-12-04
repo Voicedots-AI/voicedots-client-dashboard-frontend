@@ -3,6 +3,7 @@ import { Fragment, useCallback, useEffect, useRef, useState, type FormEvent } fr
 import { BookOpen, Building2, CalendarDays, ClipboardList, FileSpreadsheet, GraduationCap, Library, Plus, Search, ShieldCheck, Users } from "lucide-react";
 import { apiClient } from "@/api/apiClient";
 import { collegeError } from "@/api/collegeApi";
+import { decodeDownloadError } from "@/api/downloadError";
 import { useCollegeAccess } from "@/hooks/useCollegeAccess";
 import { useAuth } from "@/context/AuthContext";
 import { useSearchParams, useNavigate } from "react-router-dom";
@@ -88,7 +89,7 @@ async function requestJson<T>(path: string, method = "GET", body?: unknown): Pro
       headers: body instanceof FormData ? { "Content-Type": undefined } : undefined,
     });
     return response.data;
-  } catch (error) { throw new Error(collegeError(error)); }
+  } catch (error) { throw new Error(collegeError(await decodeDownloadError(error))); }
 }
 
 export default function ErpPage({institutionManagement=false}:{institutionManagement?:boolean}={}) {
