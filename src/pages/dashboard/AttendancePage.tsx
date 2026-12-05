@@ -87,10 +87,10 @@ export default function AttendancePage() {
   const { access, loading: accessLoading, error: accessError } = useCollegeAccess();
   const [setup, setSetup] = useState<Setup>({ staff: [], students: [], classes: [] });
   const [params,setParams]=useSearchParams();
-  type InstitutionTab = 'students' | 'placement-staff' | 'access-control' | 'attendance' | 'academic' | 'classes' | 'staff' | 'teacher' | 'records';
-  const validTabs:InstitutionTab[]=['students','placement-staff','access-control','attendance','academic','classes','staff','teacher','records'];
-  const tab:InstitutionTab=validTabs.includes(params.get('tab') as InstitutionTab)?params.get('tab') as InstitutionTab:'students';
-  const setTab=(next:InstitutionTab)=>setParams({tab:next,...(next==='records'?{section:'students'}:{})});
+  type InstitutionTab = 'institution' | 'years' | 'batches' | 'programs' | 'departments' | 'semesters' | 'students' | 'placement-staff' | 'access-control' | 'attendance' | 'academic' | 'classes' | 'staff' | 'teacher' | 'records';
+  const validTabs:InstitutionTab[]=['institution','years','batches','programs','departments','semesters','students','placement-staff','access-control','attendance','academic','classes','staff','teacher','records'];
+  const tab:InstitutionTab=validTabs.includes(params.get('tab') as InstitutionTab)?params.get('tab') as InstitutionTab:'institution';
+  const setTab=(next:InstitutionTab)=>setParams({tab:next,...(next==='records'?{section:'students'}:['years','batches','semesters'].includes(next)?{section:'catalog',catalog:next}:next==='departments'?{section:'catalog',catalog:'sections'}:{})});
   const [programs,setPrograms]=useState<Program[]>([]);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -152,9 +152,20 @@ export default function AttendancePage() {
   const selectedStaff = staffEdit && staffEdit !== 'new' ? staffEdit : null;
   return <div className="space-y-6 text-slate-900 dark:text-white">
     <header><p className="text-sm font-medium text-indigo-600">{access.college_name}</p><h1 className="mt-2 text-3xl font-bold">Institution Management</h1><p className="mt-2 text-sm text-slate-500">Manage student and placement staff rosters, student access, academic setup, and attendance.</p></header>
-    <nav className="flex flex-wrap gap-2 border-b border-slate-200 pb-3 dark:border-slate-800" aria-label="Attendance sections">{(['students','placement-staff','access-control','attendance','academic','classes','staff','teacher','records'] as const).map(t => <button key={t} className={tab === t ? primary : button} onClick={() => { setTab(t); setError(''); setNotice(''); }} aria-pressed={tab === t}>{({ records:'Student records & classes', students:'Student Roster','placement-staff':'Staff Roster','access-control':'Access Control',attendance:'Attendance register',academic:'Academic setup',classes:'Classes',staff:'Attendance staff',teacher:'Teacher student records' })[t]}</button>)}</nav>
+    <div className={`${card} space-y-4`}>
+      <div><h2 className="text-lg font-semibold">Institution setup</h2><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Follow the steps to set up your institution and manage existing records. You can open any step at any time.</p></div>
+      <nav className="flex flex-wrap gap-2 pb-2" aria-label="Attendance sections">
+        {(['institution','years','batches','programs','departments','semesters','students','placement-staff','access-control','records','classes','teacher','attendance','staff'] as const).map((t,index) => {
+          const labels = {institution:'Institution details',years:'Academic year',batches:'Batch',programs:'Degree / program',departments:'Departments & sections',semesters:'Semester',academic:'Academic setup',records:'Student records & classes',students:'Student Roster','placement-staff':'Staff Roster','access-control':'Access Control',classes:'Classes',teacher:'Teacher student records',attendance:'Attendance register',staff:'Attendance staff'};
+          return <button key={t} className={`${tab === t ? primary : button} shrink-0`} onClick={() => { setTab(t); setError(''); setNotice(''); }} aria-current={tab === t ? 'step' : undefined} aria-pressed={tab === t}><span aria-hidden="true" className={`flex h-6 w-6 items-center justify-center rounded-full text-xs ${tab === t ? 'bg-white text-indigo-700' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>{index + 1}</span>{labels[t]}</button>;
+        })}
+      </nav>
+    </div>
     {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{error}</p>}
     {notice && <p role="status" className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-700">{notice}</p>}
+    {tab === 'institution' && <section className={card}><h2 className="text-xl font-semibold">Institution details</h2><p className="mt-3 text-sm text-slate-500 dark:text-slate-400">Current institution</p><p className="mt-1 font-medium">{access.college_name}</p><p className="mt-3 text-sm text-slate-500 dark:text-slate-400">Continue to academic year to review your institution’s academic structure.</p></section>}
+    {(['years','batches','departments','semesters'] as InstitutionTab[]).includes(tab) && <ErpPage key={tab} institutionManagement/>}
+    {tab === 'programs' && <AcademicSetup programs={programs} refresh={()=>void refresh()}/>}
     {tab === 'records' && <ErpPage institutionManagement/>}
     {tab === 'teacher' && <TeacherStudentRecords />}
     {tab === 'attendance' && <>
@@ -179,6 +190,7 @@ export default function AttendancePage() {
       <div className="grid gap-4 sm:grid-cols-2">{setup.staff.map(s => <article key={s.id} className={card}><div className="flex items-start gap-3"><Users className="text-indigo-500" size={22} /><div><h2 className="font-semibold">{s.full_name}</h2><p className="text-sm text-slate-500">{s.email}</p></div></div><p className="mt-3 text-sm">{!s.active ? 'Access disabled' : s.has_photo ? 'Photo enrolled' : 'Photo required'} · {s.class_ids.length} assigned classes</p><div className="mt-4 flex flex-wrap gap-2"><button className={button} onClick={() => { setStaffEdit(s); setClassIds(s.class_ids); }}>Edit access</button><button className={button} onClick={() => setPhotoPerson({ kind: 'staff', person: s })}><Camera size={16} />{s.has_photo ? 'View / replace photo' : 'Add photo'}</button></div></article>)}</div>
     </>}
     {tab === 'classes' && <form className={`${card} space-y-4`} onSubmit={e => { e.preventDefault(); void saveClass(e.currentTarget); }}><h2 className="text-lg font-semibold">Create a class from your roster</h2><div className="grid gap-4 sm:grid-cols-2"><label className="text-sm">Class / section name<input name="name" required maxLength={150} className={input} placeholder="e.g. CSE · 2023–2027 · Section A" /></label><label className="text-sm">Subject<input name="subject" maxLength={150} className={input} placeholder="e.g. Total Quality Management" /></label></div><fieldset><legend className="mb-3 text-sm font-medium">Students ({studentIds.length} selected)</legend><label className="mb-3 flex items-center gap-2 text-sm"><input type="checkbox" checked={studentIds.length === setup.students.length && studentIds.length > 0} onChange={e => setStudentIds(e.target.checked ? setup.students.map(s => s.id) : [])} />Select all existing students</label><div className="max-h-72 space-y-3 overflow-y-auto">{setup.students.map(s => <label key={s.id} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={studentIds.includes(s.id)} onChange={e => setStudentIds(ids => e.target.checked ? [...ids, s.id] : ids.filter(id => id !== s.id))} />{s.full_name} · {s.roll_number}</label>)}</div></fieldset><button className={primary} disabled={busy || !studentIds.length}><Plus size={16} />Create class</button></form>}
+    {(() => {const steps:InstitutionTab[]=['institution','years','batches','programs','departments','semesters','students','placement-staff','access-control','records','classes','teacher','attendance','staff'];const index=steps.indexOf(tab);return index<0?null:<div className="flex justify-between gap-3"><button className={button} disabled={busy||index===0} onClick={()=>{setTab(steps[index-1]);setError('');setNotice('');}}>Previous step</button><button className={primary} disabled={busy||index===steps.length-1} onClick={()=>{setTab(steps[index+1]);setError('');setNotice('');}}>Next step</button></div>;})()}
     <p className="flex items-center gap-2 text-xs text-slate-500"><Mic size={14} />Widget attendance and this register use the same saved records.</p>
     {photoPerson && <PhotoEditor {...photoPerson} close={() => setPhotoPerson(null)} done={() => { void refresh(); setNotice('Verification photo saved.'); }} />}
   </div>;

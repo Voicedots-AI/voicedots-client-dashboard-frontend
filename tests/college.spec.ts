@@ -68,9 +68,13 @@ test('Institution Management separates staff invitations from access configurati
   });
   await expect(page.getByRole('heading', { name: 'Institution Management' })).toBeVisible();
   const tabs = page.getByRole('navigation', { name: 'Attendance sections' });
-  await expect(tabs.getByRole('button').nth(0)).toHaveText('Student Roster');
-  await expect(tabs.getByRole('button').nth(1)).toHaveText('Staff Roster');
-  await expect(tabs.getByRole('button').nth(2)).toHaveText('Access Control');
+  await expect(tabs.getByRole('button').nth(0)).toContainText('Institution details');
+  await expect(tabs.getByRole('button').nth(12)).toContainText('Attendance register');
+  await expect(tabs.getByRole('button').nth(13)).toContainText('Attendance staff');
+  await expect(tabs.getByRole('button', { name: 'Institution details' })).toHaveAttribute('aria-current', 'step');
+  await page.getByRole('button', { name: 'Next step' }).click();
+  await expect(tabs.getByRole('button', { name: 'Academic year' })).toHaveAttribute('aria-current', 'step');
+  await expect(page).toHaveURL(/tab=years/);
   await tabs.getByRole('button', { name: 'Staff Roster' }).click();
   await page.getByLabel('Full name').fill('Anita Coordinator');
   await page.getByLabel('Work email').fill('anita@example.edu');
