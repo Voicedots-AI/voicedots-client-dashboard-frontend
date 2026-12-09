@@ -26,8 +26,8 @@ export default function EnrollStudentsStep({ revision }: { revision: number }) {
     (async () => {
       const next = await collegeApi.get<Structure>('master/structure', controller.signal);
       const rows: CollegeStudent[] = [];
-      for (let offset = 0; offset < 4000; offset += 200) {
-        const page = await collegeApi.get<{ items: CollegeStudent[] }>(`students?limit=200&offset=${offset}`, controller.signal);
+      for (let offset = 0; offset < 4000; offset += 100) {
+        const page = await collegeApi.get<{ items: CollegeStudent[] }>(`students?limit=100&offset=${offset}`, controller.signal);
         rows.push(...page.items);
         if (page.items.length < 200) break;
       }
