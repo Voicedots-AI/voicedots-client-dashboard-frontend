@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { useMasterWizard } from "@/hooks/useMasterWizard";
 import AuthLayout from "../layouts/AuthLayout";
 import DashboardLayout from "../layouts/DashboardLayout";
 import ProtectedRoute from "@/routes/ProtectedRoute";
@@ -9,6 +10,7 @@ import EmailFeatureGuard from "@/routes/EmailFeatureGuard";
 const ErpPage = lazy(() => import("@/pages/dashboard/ErpPage"));
 const QuestionPaperPage = lazy(() => import("@/pages/dashboard/QuestionPaperPage"));
 const AttendancePage = lazy(() => import("@/pages/dashboard/AttendancePage"));
+const MasterWizardPage = lazy(() => import("@/pages/dashboard/MasterWizardPage"));
 const TeacherStudentRecords = lazy(() => import("@/pages/dashboard/TeacherStudentRecords"));
 const CollegeManagementPage = lazy(() => import("@/pages/dashboard/CollegeManagementPage"));
 const LoginPage = lazy(() => import("../pages/LoginPage"));
@@ -33,7 +35,11 @@ const PageLoader = () => <div className="flex min-h-48 items-center justify-cent
 
 const AttendanceView = () => {
   const { user } = useAuth();
-  return user?.portal_role === "placement_staff" ? <TeacherStudentRecords /> : <AttendancePage />;
+  const staff = user?.portal_role === "placement_staff";
+  const wizard = useMasterWizard(!staff);
+  if (staff) return <TeacherStudentRecords />;
+  if (wizard === "checking") return <PageLoader />;
+  return wizard === "enabled" ? <MasterWizardPage /> : <AttendancePage />;
 };
 
 const AppRoutes = () => {
@@ -96,6 +102,7 @@ const AppRoutes = () => {
           <Route path="question-papers/*" element={<QuestionPaperPage />} />
           <Route path="attendance" element={<AttendanceView />} />
           <Route path="attendance/teacher" element={<TeacherStudentRecords />} />
+          <Route path="attendance/classic" element={<AttendancePage />} />
 
           {/* SETTINGS */}
           <Route path="settings" element={<SettingsPage />} />
