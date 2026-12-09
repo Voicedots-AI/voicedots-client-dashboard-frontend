@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { collegeApi, collegeError, type CollegeStudent } from '@/api/collegeApi';
 import GDSelect from './GDSelect';
+import { StudentRoster } from './InstitutionData';
 import type { Structure } from './WizardAcademicStructure';
 
+type Programs = Parameters<typeof StudentRoster>[0]['programs'];
 const empty: Structure = { batch: [], degree: [], department: [], semester: [], section: [] };
 
 export default function EnrollStudentsStep({ revision }: { revision: number }) {
@@ -19,10 +21,14 @@ export default function EnrollStudentsStep({ revision }: { revision: number }) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [reload, setReload] = useState(0);
+  const [adding, setAdding] = useState(false);
+  const loadedOnce = useRef(false);
+  const [programs, setPrograms] = useState<Programs>([]);
 
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true); setError('');
+    if (!loadedOnce.current) setLoading(true);
+    setError('');
     (async () => {
       const next = await collegeApi.get<Structure>('master/structure', controller.signal);
       const rows: CollegeStudent[] = [];
@@ -31,11 +37,20 @@ export default function EnrollStudentsStep({ revision }: { revision: number }) {
         rows.push(...page.items);
         if (page.items.length < 200) break;
       }
-      if (!controller.signal.aborted) { setStructure(next); setStudents(rows); }
+      if (!controller.signal.aborted) { setStructure(next); setStudents(rows); loadedOnce.current = true; }
     })().catch(e => { if (!controller.signal.aborted) setError(collegeError(e)); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [revision, reload]);
+
+  useEffect(() => {
+    if (!adding || programs.length) return;
+    const controller = new AbortController();
+    collegeApi.get<{ programs: Programs }>('academic-catalog', controller.signal)
+      .then(c => { if (!controller.signal.aborted) setPrograms(c.programs); })
+      .catch(e => { if (!controller.signal.aborted) setError(collegeError(e)); });
+    return () => controller.abort();
+  }, [adding, programs.length]);
 
   const degrees = structure.degree.filter(d => d.batch_id === batchId);
   const departments = structure.department.filter(d => d.batch_degree_id === degreeId);
@@ -77,6 +92,10 @@ export default function EnrollStudentsStep({ revision }: { revision: number }) {
       Choose the batch, degree, department and semester, then select the students to place there.
       Students must already belong to that batch, degree and department in the Student Roster.
     </p>
+    <div className="flex justify-end">
+      <button type="button" className="rounded-lg border border-indigo-600 px-3 py-1.5 text-sm font-semibold text-indigo-700 dark:text-indigo-300" onClick={() => { if (adding) setReload(v => v + 1); setAdding(v => !v); }}>{adding ? 'Done adding students' : '+ Add student'}</button>
+    </div>
+    {adding && <div className="rounded-xl border border-indigo-200 p-4 dark:border-indigo-900"><StudentRoster programs={programs} onChanged={() => setReload(v => v + 1)} /></div>}
     {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
     {notice && <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
