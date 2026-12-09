@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { collegeApi, collegeError, type CollegeStudent } from '@/api/collegeApi';
 import GDSelect from './GDSelect';
+import AddStudentDialog from './AddStudentDialog';
 import type { Structure } from './WizardAcademicStructure';
 
 const empty: Structure = { batch: [], degree: [], department: [], semester: [], section: [] };
@@ -21,7 +22,6 @@ export default function EnrollStudentsStep({ revision }: { revision: number }) {
   const [reload, setReload] = useState(0);
   const [adding, setAdding] = useState(false);
   const loadedOnce = useRef(false);
-  const [form, setForm] = useState({ full_name: '', roll_number: '', email: '', phone: '' });
 
   useEffect(() => {
     const controller = new AbortController();
@@ -75,27 +75,6 @@ export default function EnrollStudentsStep({ revision }: { revision: number }) {
     } catch (e) { setError(collegeError(e)); } finally { setBusy(false); }
   }
 
-  async function addStudent(e: React.FormEvent) {
-    e.preventDefault();
-    if (!batch || !degree || !department || !semesterId || busy) return;
-    const digits = form.phone.replace(/\D/g, '');
-    if (digits.length !== 10) { setError('Enter a 10 digit mobile number (+91).'); return; }
-    setBusy(true); setError(''); setNotice('');
-    try {
-      const created = await collegeApi.save<{ student_id?: string }>('students', {
-        full_name: form.full_name.trim(), roll_number: form.roll_number.trim(), email: form.email.trim(), phone: `+91${digits}`,
-        program: degree.program_code, department_code: department.department_code,
-        graduation_year: batch.end_year, batch_label: batch.label, status: 'active',
-        cgpa: null, date_of_birth: null, allow_student_photo_upload: false,
-      });
-      const id = created?.student_id;
-      if (!id) throw new Error('Student was created but its id was not returned. Enroll it from the list.');
-      await collegeApi.save('master/structure/enroll', { semester_id: semesterId, student_ids: [id], ...(sectionId ? { section_id: sectionId } : {}) });
-      setNotice(`${form.full_name.trim()} added to ${batch.label} · ${degree.program_code} · ${department.department_code} · Semester ${semesters.find(x => x.id === semesterId)?.number ?? ''}.`);
-      setForm({ full_name: '', roll_number: '', email: '', phone: '' }); setAdding(false); setReload(v => v + 1);
-    } catch (err) { setError(err instanceof Error && !('response' in err) ? err.message : collegeError(err)); } finally { setBusy(false); }
-  }
-
   if (loading) return <p role="status" className="p-8 text-center text-sm text-slate-500">Loading students and academic structure…</p>;
   return <section className="space-y-5" aria-label="Enroll students">
     <p className="text-sm text-slate-600 dark:text-slate-300">
@@ -115,19 +94,11 @@ export default function EnrollStudentsStep({ revision }: { revision: number }) {
       <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3 text-sm dark:border-slate-800 dark:bg-slate-900">
         <span>{eligible.length} matching student{eligible.length === 1 ? '' : 's'} · {selected.size} selected</span>
         <span className="flex gap-2">
-          <button type="button" className="rounded-lg border border-indigo-600 px-3 py-1.5 font-semibold text-indigo-700 dark:text-indigo-300" onClick={() => setAdding(v => !v)}>{adding ? 'Cancel' : '+ Add student to this batch'}</button>
+          <button type="button" className="rounded-lg border border-indigo-600 px-3 py-1.5 font-semibold text-indigo-700 dark:text-indigo-300" onClick={() => setAdding(true)}>+ Add student to this batch</button>
           <button type="button" className="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold" onClick={() => setSelected(new Set(eligible.map(s => s.id)))} disabled={!eligible.length}>Select all</button>
           <button type="button" className="rounded-lg bg-indigo-600 px-3 py-1.5 font-semibold text-white disabled:opacity-50" onClick={() => void enroll()} disabled={busy || !selected.size}>{busy ? 'Enrolling…' : 'Enroll selected'}</button>
         </span>
       </div>
-      {adding && <form onSubmit={e => void addStudent(e)} className="grid gap-3 border-b border-slate-200 bg-indigo-50/40 p-4 sm:grid-cols-2 lg:grid-cols-4 dark:border-slate-800 dark:bg-slate-900">
-        <p className="text-sm text-slate-600 sm:col-span-2 lg:col-span-4 dark:text-slate-300">New student will be added to <strong>{batch?.label} · {degree?.program_code} · {department?.department_code} · Semester {semesters.find(x => x.id === semesterId)?.number}{sectionId ? ` · Section ${sections.find(x => x.id === sectionId)?.name}` : ''}</strong> and enrolled right away.</p>
-        <label className="text-sm font-medium">Full name<input required maxLength={150} value={form.full_name} onChange={e => setForm({ ...form, full_name: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" /></label>
-        <label className="text-sm font-medium">Roll number<input required maxLength={60} value={form.roll_number} onChange={e => setForm({ ...form, roll_number: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" /></label>
-        <label className="text-sm font-medium">Email<input required type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" /></label>
-        <label className="text-sm font-medium">Mobile (+91)<input required inputMode="numeric" maxLength={10} value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value.replace(/\D/g, '') })} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" /></label>
-        <div className="flex justify-end sm:col-span-2 lg:col-span-4"><button className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" disabled={busy}>{busy ? 'Adding…' : 'Add & enroll student'}</button></div>
-      </form>}
       {eligible.length ? <table className="w-full text-left text-sm"><thead><tr className="text-xs uppercase text-slate-500"><th className="w-10 px-4 py-2" /><th className="px-4 py-2">Roll number</th><th className="px-4 py-2">Name</th><th className="px-4 py-2">Current semester</th></tr></thead>
         <tbody>{eligible.map(s => <tr key={s.id} className="border-t border-slate-100 dark:border-slate-800">
           <td className="px-4 py-2"><input type="checkbox" aria-label={`Select ${s.full_name}`} checked={selected.has(s.id)} onChange={() => toggle(s.id)} /></td>
@@ -135,5 +106,8 @@ export default function EnrollStudentsStep({ revision }: { revision: number }) {
           <td className="px-4 py-2 text-slate-500">{s.semester_numbers?.length ? `Semester ${Math.max(...s.semester_numbers)}` : '—'}</td></tr>)}</tbody></table>
         : <p className="p-6 text-center text-sm text-slate-500">No students in the Student Roster match this batch, degree and department yet.</p>}
     </div>}
+    {adding && degree && department && <AddStudentDialog structure={structure}
+      defaults={{ batchId, programCode: degree.program_code, departmentCode: department.department_code, semesterId, sectionId }}
+      onClose={() => setAdding(false)} onCreated={message => { setAdding(false); setNotice(message); setReload(v => v + 1); }} />}
   </section>;
 }
