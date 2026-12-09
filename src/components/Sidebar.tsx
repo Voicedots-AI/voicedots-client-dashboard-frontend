@@ -1,3 +1,4 @@
+import { useMasterWizard } from "@/hooks/useMasterWizard";
 import { useEffect, useState } from "react";
 import {
   Building2, BarChart3, BriefcaseBusiness, GraduationCap, Home, MessageSquare, Mic, Settings, LogOut, Users, Radio, ChevronDown, BookOpen, TicketCheck, FileText, CalendarDays, LayoutDashboard,
@@ -44,6 +45,8 @@ export function Sidebar({ isOpen, onClose, isCollapsed }: SidebarProps) {
     ],
   };
 
+  const wizardState = useMasterWizard(user?.portal_role !== "placement_staff" && Boolean(collegeAccess?.enabled));
+  const institutionLabel = wizardState === "enabled" ? "Master Wizard" : "Institution Management";
   const mentorOnly = collegeAccess?.is_mentor && collegeAccess.erp_role !== 'college_admin';
   const placementChildren:NavChild[]=[{id:'placement-dashboard',label:'Dashboard',path:'/dashboard/placement-management?view=dashboard'},{id:'placement-feedback',label:'Feedback Dashboard',path:'/dashboard/placement-management?view=feedback'},{id:'placement-drives',label:'Placement drives',path:'/dashboard/placement-management?view=placements'},{id:'assessment-intelligence',label:'Assessment Intelligence',path:'/dashboard/placement-management?view=assessment-intelligence'},...(collegeAccess?.mentor_management_enabled?[{id:'mentor-management',label:'Mentor Management',path:'/dashboard/placement-management?view=mentors'}]:[]),{id:'placement-sentiment',label:'Sentiment Analysis',path:'/dashboard/placement-management?view=sentiment'}];
   const navItems: NavItem[] = user?.portal_role === "placement_staff" && collegeAccessLoading ? [] : mentorOnly ? [
@@ -59,7 +62,7 @@ export function Sidebar({ isOpen, onClose, isCollapsed }: SidebarProps) {
     { id: "placement-settings", icon: Settings, label: "Placement settings", path: "/dashboard/placement-management?view=settings" },
     { id: "erp", icon: BookOpen, label: "ERP", path: "/dashboard/erp" },
     questionPaperNavigation,
-    { id: "attendance", icon: Building2, label: "Institution Management", path: "/dashboard/attendance" },
+    { id: "attendance", icon: Building2, label: institutionLabel, path: "/dashboard/attendance" },
   ] : [
     { id: "home", icon: Home, label: "Home", path: "/dashboard" },
     { id: "conversations", icon: MessageSquare, label: "Conversations", path: "/dashboard/conversations" },
@@ -74,7 +77,7 @@ export function Sidebar({ isOpen, onClose, isCollapsed }: SidebarProps) {
         ...(emailEnabled ? [{ id: "gmail", label: "Gmail", path: "/dashboard/communications/gmail" }] : []),
       ],
     },
-    ...(collegeAccess?.enabled ? [{ id: "college", icon: GraduationCap, label: "Placement management", path: "/dashboard/placement-management",children:placementChildren }, { id: "attendance", icon: Building2, label: "Institution Management", path: "/dashboard/attendance" }, { id: "erp", icon: BookOpen, label: "ERP", path: "/dashboard/erp" }] : []),
+    ...(collegeAccess?.enabled ? [{ id: "college", icon: GraduationCap, label: "Placement management", path: "/dashboard/placement-management",children:placementChildren }, { id: "attendance", icon: Building2, label: institutionLabel, path: "/dashboard/attendance" }, { id: "erp", icon: BookOpen, label: "ERP", path: "/dashboard/erp" }] : []),
     ...(collegeAccess?.enabled ? [questionPaperNavigation] : []),
     { id: "settings", icon: Settings, label: "Settings", path: "/dashboard/settings" },
   ];
