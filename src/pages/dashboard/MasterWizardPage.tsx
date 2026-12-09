@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import WizardAcademicStructure from './WizardAcademicStructure';
 import EnrollStudentsStep from './EnrollStudentsStep';
+import { PlacementStaffManagement } from './CollegeManagementPage';
 
 const steps = [
   { key: 'batches', title: 'Batch Year', short: 'Batch', text: 'Manage admission batches for your institution.' },
@@ -9,17 +10,9 @@ const steps = [
   { key: 'departments', title: 'Department & Sections', short: 'Dept.', text: 'Add departments to a degree and set up their sections.' },
   { key: 'semesters', title: 'Semester', short: 'Sem.', text: 'Define the academic period of each semester.' },
   { key: 'students', title: 'Student Enrollment', short: 'Students', text: 'Place students in a semester and section.' },
-  { key: 'more', title: 'Other Tools', short: 'More', text: 'Rosters, staff, attendance and access control.' },
+  { key: 'staff', title: 'Staff Details', short: 'Staff', text: 'Add, import and manage your staff and their scope.' },
+  { key: 'access', title: 'Access Control', short: 'Access', text: 'Who can sign in and what they can see.' },
 ] as const;
-
-const tools: [string, string, string][] = [
-  ['Student Roster', 'Add, edit and import students.', 'students'],
-  ['Staff Roster', 'Placement staff and their scope.', 'placement-staff'],
-  ['Attendance register', 'Take and review class attendance.', 'attendance'],
-  ['Classes', 'Create classes from your roster.', 'classes'],
-  ['Attendance staff', 'Staff who record attendance.', 'staff'],
-  ['Access control', 'Who can sign in and what they can see.', 'access-control'],
-];
 
 export default function MasterWizardPage() {
   const [params, setParams] = useSearchParams();
@@ -53,10 +46,8 @@ export default function MasterWizardPage() {
       <div key={step.key}>
         {mode && <WizardAcademicStructure mode={mode} onChanged={refresh} />}
         {step.key === 'students' && <EnrollStudentsStep revision={revision} />}
-        {step.key === 'more' && <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {tools.map(([title, text, tab]) => <Link key={tab} to={`/dashboard/attendance/classic?tab=${tab}`} className="rounded-xl border border-slate-200 p-4 transition hover:border-indigo-300 dark:border-slate-700">
-            <strong className="block text-sm text-slate-900 dark:text-white">{title}</strong><span className="text-sm text-slate-500">{text}</span></Link>)}
-        </div>}
+        {step.key === 'staff' && <PlacementStaffManagement mode="roster" />}
+        {step.key === 'access' && <PlacementStaffManagement mode="access" />}
       </div>
     </div>
     <div className="flex justify-between">
