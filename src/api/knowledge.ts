@@ -1,4 +1,4 @@
-import { apiClient } from "./apiClient";
+import { apiClient, API_BASE_URL } from "./apiClient";
 
 /**
  * Knowledge base API.
@@ -24,7 +24,48 @@ export interface DocumentVersion {
   characters: number;
 }
 
+export interface KnowledgeVideo {
+  id: string;
+  title: string;
+  keywords: string;
+  size_bytes: number;
+  mime_type: string;
+  active: boolean;
+  created_at: string | null;
+  url: string;
+}
+
+export const videoSrc = (v: KnowledgeVideo) => `${API_BASE_URL}${v.url}`;
+
 export const knowledgeAPI = {
+  listVideos: async (): Promise<KnowledgeVideo[]> => {
+    const res = await apiClient.get("/v3/knowledge/videos");
+    return res.data?.videos ?? [];
+  },
+
+  uploadVideo: async (file: File, title: string, keywords: string, onProgress?: (pct: number) => void) => {
+    const form = new FormData();
+    form.append("title", title);
+    form.append("keywords", keywords);
+    form.append("file", file);
+    const res = await apiClient.post("/v3/knowledge/videos", form, {
+      headers: { "Content-Type": "multipart/form-data" },
+      timeout: 0,
+      onUploadProgress: (e) => e.total && onProgress?.(Math.round((e.loaded / e.total) * 100)),
+    });
+    return res.data as { status: string; id: string };
+  },
+
+  updateVideo: async (id: string, patch: Partial<Pick<KnowledgeVideo, "title" | "keywords" | "active">>) => {
+    const res = await apiClient.patch(`/v3/knowledge/videos/${id}`, patch);
+    return res.data;
+  },
+
+  deleteVideo: async (id: string) => {
+    const res = await apiClient.delete(`/v3/knowledge/videos/${id}`);
+    return res.data;
+  },
+
   listDocuments: async (): Promise<{
     domain: string;
     documents: KnowledgeDocument[];

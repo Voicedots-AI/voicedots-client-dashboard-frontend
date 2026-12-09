@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { BookOpen, Eye, FileText, History, Loader2, Pencil, RotateCcw, Save } from "lucide-react";
+import { BookOpen, Eye, FileText, Film, History, Loader2, Pencil, RotateCcw, Save } from "lucide-react";
+import KnowledgeVideosPanel from "./KnowledgeVideosPanel";
 import knowledgeAPI, { type KnowledgeDocument, type DocumentVersion } from "@/api/knowledge";
 import {
   BTN,
@@ -15,6 +16,11 @@ import {
 } from "@/components/comms/CommsKit";
 
 type Tab = "view" | "edit" | "history";
+
+const SECTIONS = [
+  ["documents", "Documents", FileText],
+  ["videos", "Videos", Film],
+] as const;
 
 const TABS = [
   ["view", "Current", Eye],
@@ -45,6 +51,7 @@ export default function KnowledgePage() {
   const [documents, setDocuments] = useState<KnowledgeDocument[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("view");
+  const [section, setSection] = useState<"documents" | "videos">("documents");
 
   const [content, setContent] = useState("");
   const [draft, setDraft] = useState("");
@@ -162,7 +169,13 @@ export default function KnowledgePage() {
         </CommsItem>
       )}
 
-      {loading ? (
+      <CommsItem>
+        <SegmentTabs label="Knowledge sections" value={section} onChange={setSection} tabs={SECTIONS} />
+      </CommsItem>
+
+      {section === "videos" ? (
+        <KnowledgeVideosPanel />
+      ) : loading ? (
         <div className={`${CARD} flex items-center justify-center gap-2 py-24 text-[13px] text-[#6B7A99] dark:text-slate-400`}>
           <Loader2 className="animate-spin text-[#14B8A6]" size={20} /> Loading knowledge base…
         </div>
