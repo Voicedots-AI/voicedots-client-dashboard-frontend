@@ -61,6 +61,17 @@ export const knowledgeAPI = {
     return res.data;
   },
 
+  replaceVideoFile: async (id: string, file: File, onProgress?: (pct: number) => void) => {
+    const form = new FormData();
+    form.append("file", file);
+    const res = await apiClient.put(`/v3/knowledge/videos/${id}/file`, form, {
+      headers: { "Content-Type": "multipart/form-data" },
+      timeout: 0,
+      onUploadProgress: (e) => e.total && onProgress?.(Math.round((e.loaded / e.total) * 100)),
+    });
+    return res.data;
+  },
+
   deleteVideo: async (id: string) => {
     const res = await apiClient.delete(`/v3/knowledge/videos/${id}`);
     return res.data;
