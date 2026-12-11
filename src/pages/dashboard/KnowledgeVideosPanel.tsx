@@ -100,7 +100,7 @@ export default function KnowledgeVideosPanel() {
             <input className={INPUT} value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} placeholder="Hostel tour" />
           </label>
           <label className={LABEL}>Description (what the video shows, and words visitors might say)
-            <textarea className={`${INPUT} resize-none`} rows={2} value={keywords} maxLength={500} onChange={(e) => setKeywords(e.target.value)} placeholder={HINT} />
+            <textarea className={`${INPUT} resize-y`} rows={5} value={keywords} maxLength={2000} onChange={(e) => setKeywords(e.target.value)} placeholder={HINT} />
           </label>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -128,7 +128,7 @@ export default function KnowledgeVideosPanel() {
                     <input className={INPUT} value={editing.title} maxLength={120} onChange={(e) => setEditing({ ...editing, title: e.target.value })} />
                   </label>
                   <label className={LABEL}>Description
-                    <textarea className={`${INPUT} resize-none`} rows={3} value={editing.keywords} maxLength={500} placeholder={HINT} onChange={(e) => setEditing({ ...editing, keywords: e.target.value })} />
+                    <textarea className={`${INPUT} resize-y`} rows={8} value={editing.keywords} maxLength={2000} placeholder={HINT} onChange={(e) => setEditing({ ...editing, keywords: e.target.value })} />
                   </label>
                   <label className={LABEL}>Replace video (optional)
                     <input type="file" accept="video/mp4,video/webm,video/quicktime" className="mt-1 block w-full text-[12px]" onChange={(e) => setEditing({ ...editing, file: e.target.files?.[0] ?? null })} />
