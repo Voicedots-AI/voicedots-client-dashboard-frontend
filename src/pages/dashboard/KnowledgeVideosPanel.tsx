@@ -3,7 +3,7 @@ import { Film, Loader2, Pencil, Trash2, Upload } from "lucide-react";
 import knowledgeAPI, { videoSrc, type KnowledgeVideo } from "@/api/knowledge";
 import { BTN, BTN_DANGER, BTN_SECONDARY, CARD, CommsItem, EmptyState, INPUT, LABEL, Notice, Switch } from "@/components/comms/CommsKit";
 
-const MAX_MB = 100;
+const MAX_MB = 500;
 type ApiError = { response?: { data?: { detail?: string } } };
 const detail = (e: unknown) => (e as ApiError)?.response?.data?.detail;
 const mb = (n: number) => `${(n / 1048576).toFixed(1)} MB`;
