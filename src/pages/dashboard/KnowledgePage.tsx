@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { BookOpen, BrainCircuit, Eye, FileText, Film, History, Loader2, Pencil, RotateCcw, Save } from "lucide-react";
+import { BookOpen, BrainCircuit, Eye, FileSpreadsheet, FileText, Film, History, Image, Loader2, Pencil, RotateCcw, Save } from "lucide-react";
 import KnowledgeVideosPanel from "./KnowledgeVideosPanel";
 import KnowledgeIQPanel from "./KnowledgeIQPanel";
 import knowledgeAPI, { type KnowledgeDocument, type DocumentVersion } from "@/api/knowledge";
@@ -20,7 +20,10 @@ type Tab = "view" | "edit" | "history";
 
 const SECTIONS = [
   ["documents", "Documents", FileText],
-  ["videos", "Videos", Film],
+  ["video", "Videos", Film],
+  ["image", "Photos", Image],
+  ["pdf", "PDF", FileText],
+  ["sheet", "Excel", FileSpreadsheet],
 ] as const;
 
 const TABS = [
@@ -52,7 +55,7 @@ export default function KnowledgePage({ iq = false }: { iq?: boolean }) {
   const [documents, setDocuments] = useState<KnowledgeDocument[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("view");
-  const [section, setSection] = useState<"documents" | "videos">("documents");
+  const [section, setSection] = useState<(typeof SECTIONS)[number][0]>("documents");
 
   const [content, setContent] = useState("");
   const [draft, setDraft] = useState("");
@@ -178,8 +181,8 @@ export default function KnowledgePage({ iq = false }: { iq?: boolean }) {
 
       {iq && !loading ? (
         <KnowledgeIQPanel documents={documents} />
-      ) : section === "videos" ? (
-        <KnowledgeVideosPanel />
+      ) : section !== "documents" ? (
+        <KnowledgeVideosPanel key={section} kind={section} />
       ) : loading ? (
         <div className={`${CARD} flex items-center justify-center gap-2 py-24 text-[13px] text-[#6B7A99] dark:text-slate-400`}>
           <Loader2 className="animate-spin text-[#14B8A6]" size={20} /> Loading knowledge base…

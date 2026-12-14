@@ -24,7 +24,10 @@ export interface DocumentVersion {
   characters: number;
 }
 
+export type MediaKind = "video" | "image" | "pdf" | "sheet";
+
 export interface KnowledgeVideo {
+  kind?: MediaKind;
   id: string;
   title: string;
   keywords: string;
