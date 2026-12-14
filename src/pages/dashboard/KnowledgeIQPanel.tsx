@@ -156,7 +156,9 @@ export default function KnowledgeIQPanel({ documents }: { documents: KnowledgeDo
     ...open.filter((f) => f.type === "outdated").flatMap((f) => f.evidence.map((e) => e.document)),
   ]);
   const asked = report.questions.answered + report.questions.partial + report.questions.unanswered;
-  const health = !analysed ? null : Math.max(0, Math.round(100 - open.length * 5 - stale.size * 4 - (asked ? (report.questions.unanswered / asked) * 30 : 0)));
+  // A score or a zero is only meaningful once the AI has actually read the documents.
+  const checked = report.documents_checked;
+  const health = !checked ? null : Math.max(0, Math.round(100 - open.length * 5 - stale.size * 4 - (asked ? (report.questions.unanswered / asked) * 30 : 0)));
   const count = (status: FindingStatus) => report.findings.filter((f) => f.status === status).length;
   const n = (value: number) => (analysed ? value.toLocaleString("en-US") : "—");
 
@@ -164,7 +166,7 @@ export default function KnowledgeIQPanel({ documents }: { documents: KnowledgeDo
     ["Total Knowledge Assets", String(assets.length), Layers],
     ["Unanswered Questions", n(report.questions.unanswered), CircleHelp],
     ["Outdated Documents", String(stale.size), RefreshCw],
-    ["Conflicting Sources", n(conflicts.length), Scale],
+    ["Conflicting Sources", checked ? String(conflicts.length) : "—", Scale],
     ["Missing Video Coverage", n(gaps.length), PlayCircle],
     ["Knowledge Health Score", health === null ? "—" : `${health}/100`, Activity],
   ];
@@ -282,7 +284,9 @@ export default function KnowledgeIQPanel({ documents }: { documents: KnowledgeDo
         </Panel>
         <Panel title="Unanswered Questions" icon={CircleHelp}>
           <Table empty={waiting} head={["Question", "Topic", "Asked on"]}
-            rows={report.unanswered.filter((q) => match(q.question, q.topic)).map((q) => [q.question, q.topic, shortDate(q.called_at)])} />
+            rows={report.unanswered.filter((q) => match(q.question, q.topic)).map((q) => [
+              <>{q.question}{!q.checked && <span className={`block text-[11px] ${MUTED}`}>Found in the log, not checked by AI yet</span>}</>, q.topic, shortDate(q.called_at),
+            ])} />
         </Panel>
         <Panel title="Missing Video Coverage" icon={PlayCircle}>
           <Table empty={waiting} head={["Topic Without a Video", "Times Asked", "Not Fully Answered"]}
@@ -294,7 +298,7 @@ export default function KnowledgeIQPanel({ documents }: { documents: KnowledgeDo
         <Panel title="AI Recommendations & Approval Queue" icon={Sparkles} className="xl:col-span-2">
           <Table empty={waiting} head={["Suggested Action", "Impact", "Decision"]}
             rows={report.findings.filter((f) => match(f.title, f.detail)).map((f) => [
-              <><p className="font-semibold">{f.type === "conflict" ? "Resolve conflict" : "Update"}: {f.title}</p><p className={MUTED}>{f.detail}</p></>,
+              <><p className="font-semibold">{f.type === "conflict" ? "Resolve conflict" : f.type === "gap" ? "Add to knowledge base" : "Update"}: {f.title}</p><p className={MUTED}>{f.detail}</p></>,
               <Pill>{f.severity}</Pill>,
               f.status === "Pending" ? (
                 <span className="flex gap-1.5">

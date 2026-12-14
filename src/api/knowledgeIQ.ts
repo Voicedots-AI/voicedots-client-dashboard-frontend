@@ -4,7 +4,7 @@ export type FindingStatus = "Pending" | "Approved" | "In Review" | "Scheduled" |
 
 export interface Finding {
   id: string;
-  type: "conflict" | "outdated";
+  type: "conflict" | "outdated" | "gap";
   title: string;
   detail: string;
   severity: "High" | "Medium" | "Low";
@@ -13,13 +13,14 @@ export interface Finding {
 }
 
 export interface KnowledgeReport {
+  documents_checked: boolean;
   run: { status: "running" | "done" | "failed"; finished_at: string | null; calls_failed: number; calls_remaining: number; error: string | null } | null;
   window_days: number;
   calls_analysed: number;
   questions: { answered: number; partial: number; unanswered: number };
   daily: { day: string; unanswered: number; partial: number }[];
   topics: { topic: string; asked: number; not_fully_answered: number }[];
-  unanswered: { question: string; topic: string; called_at: string }[];
+  unanswered: { question: string; topic: string; called_at: string; checked: boolean }[];
   findings: Finding[];
   audit: { title: string; status: string; created_at: string }[];
 }
