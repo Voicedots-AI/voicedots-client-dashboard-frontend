@@ -85,17 +85,16 @@ export default function KnowledgeIQPanel({ documents }: { documents: KnowledgeDo
   const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState("");
   const [range, setRange] = useState<"Daily" | "Weekly">("Weekly");
-  const [days, setDays] = useState<7 | 30>(30);
 
   const load = useCallback(async () => {
     try {
-      const [report, videos] = await Promise.all([knowledgeIQ.report(days), knowledgeAPI.listVideos()]);
+      const [report, videos] = await Promise.all([knowledgeIQ.report(7), knowledgeAPI.listVideos()]);
       setData({ report, videos, now: Date.now() });
       setError("");
     } catch {
       setError("KnowledgeIQ couldn't be loaded. Please try again.");
     }
-  }, [days]);
+  }, []);
 
   const running = data?.report.run?.status === "running";
   const waitingCalls = (data?.report.queue.pending ?? 0) > 0;
@@ -184,11 +183,6 @@ export default function KnowledgeIQPanel({ documents }: { documents: KnowledgeDo
             className="flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2 text-[13px] font-semibold text-white hover:bg-violet-700 disabled:opacity-60">
             {running ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}{running ? "Analyzing…" : "Analyze now"}
           </button>
-          <div role="group" aria-label="Period" className="flex rounded-full bg-violet-50 p-0.5 dark:bg-white/[0.06]">
-            {([7, 30] as const).map((d) => (
-              <button key={d} type="button" aria-pressed={days === d} onClick={() => setDays(d)} className={`${BTN_MINI} ${days === d ? "bg-violet-600 text-white" : MUTED}`}>{d} days</button>
-            ))}
-          </div>
           <p className={`text-[12px] ${MUTED}`} role="status">
             {report.enabled ? `${report.calls_analysed} calls reported in the last ${report.window_days} days` : "KnowledgeIQ is not switched on for this account yet"}
             {report.latest_report ? ` · latest ${new Date(report.latest_report).toLocaleString()}` : ""}
