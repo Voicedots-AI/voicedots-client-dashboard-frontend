@@ -85,24 +85,26 @@ export default function KnowledgeIQPanel({ documents }: { documents: KnowledgeDo
   const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState("");
   const [range, setRange] = useState<"Daily" | "Weekly">("Weekly");
+  const [days, setDays] = useState<7 | 30>(30);
 
   const load = useCallback(async () => {
     try {
-      const [report, videos] = await Promise.all([knowledgeIQ.report(), knowledgeAPI.listVideos()]);
+      const [report, videos] = await Promise.all([knowledgeIQ.report(days), knowledgeAPI.listVideos()]);
       setData({ report, videos, now: Date.now() });
       setError("");
     } catch {
       setError("KnowledgeIQ couldn't be loaded. Please try again.");
     }
-  }, []);
+  }, [days]);
 
   const running = data?.report.run?.status === "running";
+  const waitingCalls = (data?.report.queue.pending ?? 0) > 0;
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
-    if (!running) return;
-    const timer = window.setInterval(() => void load(), 4000);
+    if (!running && !waitingCalls) return;
+    const timer = window.setInterval(() => void load(), running ? 4000 : 15000);
     return () => window.clearInterval(timer);
-  }, [running, load]);
+  }, [running, waitingCalls, load]);
 
   const call = async (work: () => Promise<unknown>, failure: string) => {
     setBusy(true);
@@ -126,7 +128,7 @@ export default function KnowledgeIQPanel({ documents }: { documents: KnowledgeDo
   }
 
   const { report, videos, now } = data;
-  const analysed = report.run?.finished_at != null || report.calls_analysed > 0;
+  const analysed = report.calls_analysed > 0;
   const match = (...values: string[]) => values.join(" ").toLowerCase().includes(query.trim().toLowerCase());
   const ageOf = (date: string | null) => (date ? (now - new Date(date).getTime()) / DAY : 0);
 
@@ -172,20 +174,27 @@ export default function KnowledgeIQPanel({ documents }: { documents: KnowledgeDo
   ];
   const points = (range === "Daily" ? report.daily.slice(-14) : weekly(report.daily)).map((d) => ({ ...d, label: shortDate(d.day) }));
   const maxAsked = Math.max(1, ...report.topics.map((t) => t.asked));
-  const waiting = analysed ? "Nothing found." : "Press “Analyze now” to fill this.";
+  const waiting = analysed ? "Nothing found." : "No call reports yet.";
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <button type="button" disabled={busy || running} onClick={() => void call(knowledgeIQ.analyze, "The analysis couldn't be started.")}
+          <button type="button" disabled={busy || running || !report.enabled} onClick={() => void call(knowledgeIQ.analyze, "The analysis couldn't be started.")}
             className="flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2 text-[13px] font-semibold text-white hover:bg-violet-700 disabled:opacity-60">
             {running ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}{running ? "Analyzing…" : "Analyze now"}
           </button>
+          <div role="group" aria-label="Period" className="flex rounded-full bg-violet-50 p-0.5 dark:bg-white/[0.06]">
+            {([7, 30] as const).map((d) => (
+              <button key={d} type="button" aria-pressed={days === d} onClick={() => setDays(d)} className={`${BTN_MINI} ${days === d ? "bg-violet-600 text-white" : MUTED}`}>{d} days</button>
+            ))}
+          </div>
           <p className={`text-[12px] ${MUTED}`} role="status">
-            {report.run?.finished_at ? `Last analysed ${new Date(report.run.finished_at).toLocaleString()}` : "Not analysed yet"}
-            {` · ${report.calls_analysed} calls from the last ${report.window_days} days`}
-            {report.run?.calls_remaining ? ` · ${report.run.calls_remaining} more waiting, press Analyze again` : ""}
+            {report.enabled ? `${report.calls_analysed} calls reported in the last ${report.window_days} days` : "KnowledgeIQ is not switched on for this account yet"}
+            {report.latest_report ? ` · latest ${new Date(report.latest_report).toLocaleString()}` : ""}
+            {report.queue.pending ? ` · ${report.queue.pending} waiting` : ""}
+            {report.queue.failed ? ` · ${report.queue.failed} failed (Analyze now retries them)` : ""}
+            {report.tokens.input ? ` · ${(report.tokens.input + report.tokens.output).toLocaleString("en-US")} AI tokens used` : ""}
           </p>
         </div>
         <label className={`${CARD} flex items-center gap-2 px-3 py-2`}>
@@ -285,7 +294,7 @@ export default function KnowledgeIQPanel({ documents }: { documents: KnowledgeDo
         <Panel title="Unanswered Questions" icon={CircleHelp}>
           <Table empty={waiting} head={["Question", "Topic", "Asked on"]}
             rows={report.unanswered.filter((q) => match(q.question, q.topic)).map((q) => [
-              <>{q.question}{!q.checked && <span className={`block text-[11px] ${MUTED}`}>Found in the log, not checked by AI yet</span>}</>, q.topic, shortDate(q.called_at),
+              q.question, q.topic, shortDate(q.called_at),
             ])} />
         </Panel>
         <Panel title="Missing Video Coverage" icon={PlayCircle}>
