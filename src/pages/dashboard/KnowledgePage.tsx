@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { BookOpen, Eye, FileText, Film, History, Loader2, Pencil, RotateCcw, Save } from "lucide-react";
+import { BookOpen, BrainCircuit, Eye, FileText, Film, History, Loader2, Pencil, RotateCcw, Save } from "lucide-react";
 import KnowledgeVideosPanel from "./KnowledgeVideosPanel";
+import KnowledgeIQPanel from "./KnowledgeIQPanel";
 import knowledgeAPI, { type KnowledgeDocument, type DocumentVersion } from "@/api/knowledge";
 import {
   BTN,
@@ -43,7 +44,7 @@ function pretty(filename: string) {
 type ApiError = { response?: { status?: number; data?: { detail?: string } } };
 const detail = (e: unknown) => (e as ApiError)?.response?.data?.detail;
 
-export default function KnowledgePage() {
+export default function KnowledgePage({ iq = false }: { iq?: boolean }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -143,9 +144,9 @@ export default function KnowledgePage() {
       <CommsItem>
         <ChannelHero
           tone="library"
-          icon={BookOpen}
-          title="Knowledge base"
-          description="Everything your assistant knows when it answers callers. Edit a document and save — it starts using the new version within a couple of minutes."
+          icon={iq ? BrainCircuit : BookOpen}
+          title={iq ? "KnowledgeIQ" : "Knowledge base"}
+          description={iq ? "Self-improving knowledge intelligence: unanswered questions, outdated content, conflicting information and missing videos." : "Everything your assistant knows when it answers callers. Edit a document and save — it starts using the new version within a couple of minutes."}
           status={
             <HeroStatus ok={documents.length > 0}>
               {loading ? "Loading documents…" : documents.length ? `${documents.length} document${documents.length === 1 ? "" : "s"} · ${bytes(totalChars)}` : "No documents yet"}
@@ -169,11 +170,15 @@ export default function KnowledgePage() {
         </CommsItem>
       )}
 
-      <CommsItem>
-        <SegmentTabs label="Knowledge sections" value={section} onChange={setSection} tabs={SECTIONS} />
-      </CommsItem>
+      {!iq && (
+        <CommsItem>
+          <SegmentTabs label="Knowledge sections" value={section} onChange={setSection} tabs={SECTIONS} />
+        </CommsItem>
+      )}
 
-      {section === "videos" ? (
+      {iq && !loading ? (
+        <KnowledgeIQPanel documents={documents} />
+      ) : section === "videos" ? (
         <KnowledgeVideosPanel />
       ) : loading ? (
         <div className={`${CARD} flex items-center justify-center gap-2 py-24 text-[13px] text-[#6B7A99] dark:text-slate-400`}>

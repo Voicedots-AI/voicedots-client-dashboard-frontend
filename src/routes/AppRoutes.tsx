@@ -94,6 +94,7 @@ const AppRoutes = () => {
 
           {/* KNOWLEDGE BASE */}
           <Route path="knowledge" element={<KnowledgePage />} />
+          <Route path="knowledge/iq" element={<KnowledgePage iq />} />
 
 
           <Route path="college" element={<Navigate to="/dashboard/placement-management" replace />} />
