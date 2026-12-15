@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { BookOpen, BrainCircuit, Eye, FileSpreadsheet, FileText, Film, History, Image, Loader2, Pencil, RotateCcw, Save } from "lucide-react";
+import { BookOpen, BrainCircuit, Eye, FileSpreadsheet, FileText, Film, History, Image, Loader2, MessageSquareText, Pencil, RotateCcw, Save } from "lucide-react";
 import KnowledgeVideosPanel from "./KnowledgeVideosPanel";
 import KnowledgeIQPanel from "./KnowledgeIQPanel";
+import KnowledgeQA from "./KnowledgeQA";
 import knowledgeAPI, { type KnowledgeDocument, type DocumentVersion } from "@/api/knowledge";
 import {
   BTN,
@@ -24,6 +25,7 @@ const SECTIONS = [
   ["image", "Photos", Image],
   ["pdf", "PDF", FileText],
   ["sheet", "Excel", FileSpreadsheet],
+  ["qa", "Q&A", MessageSquareText],
 ] as const;
 
 const TABS = [
@@ -181,6 +183,8 @@ export default function KnowledgePage({ iq = false }: { iq?: boolean }) {
 
       {iq && !loading ? (
         <KnowledgeIQPanel documents={documents} />
+      ) : section === "qa" ? (
+        <KnowledgeQA />
       ) : section !== "documents" ? (
         <KnowledgeVideosPanel key={section} kind={section} />
       ) : loading ? (
