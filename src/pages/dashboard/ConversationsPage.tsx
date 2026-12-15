@@ -1,3 +1,4 @@
+import { memoryCache } from "@/lib/memoryCache";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -201,6 +202,11 @@ function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }
   );
 }
 
+type ListResult = Awaited<ReturnType<typeof conversationsApi.getConversations>>;
+type TeamCounts = { key: string; label: string; count: number }[];
+const listCache = memoryCache<ListResult>();
+const teamCache = memoryCache<TeamCounts>();
+
 export function ConversationsPage() {
   const { user } = useAuth();
   // Every filter lives in the URL: Home links here with them set, and a
@@ -277,8 +283,20 @@ export function ConversationsPage() {
       if (!user?.agent_id) return;
       // Filters change faster than responses arrive; only the latest request may write.
       const requestId = ++latestRequest.current;
+      const show = (data: ListResult) => {
+        setConversations(data.conversations);
+        setNextPage(data.nextPage);
+        if (data.pagination) setPagination(data.pagination as any);
+      };
+      const filterKey = JSON.stringify([user.agent_id, startDate, endDate, source, appliedSearch, category, drilldownKey]);
+      const pageKey = `${filterKey}:${p}:${pagination.limit}`;
+      // Seen before: show it now and refresh quietly, without a spinner.
+      const cached = listCache.get(pageKey);
+      const cachedTeam = teamCache.get(filterKey);
+      if (cached) show(cached);
+      if (cachedTeam) setTeam(cachedTeam);
       try {
-        setIsLoading(true);
+        setIsLoading(!cached);
         setLoadError("");
         const load = (pageCursor: string | null, pageNumber: number, limit: number, includeTeam: boolean) =>
           conversationsApi.getConversations(
@@ -302,18 +320,19 @@ export function ConversationsPage() {
           .then(({ team: nextTeam = [] }) => {
             if (requestId !== latestRequest.current) return;
             // A narrow filter can match nothing; keep the team row in place (at zero) so it doesn't jump away.
+            if (nextTeam.length > 0) teamCache.set(filterKey, nextTeam);
             setTeam((prev) => (nextTeam.length > 0 ? nextTeam : prev.map((m) => ({ ...m, count: 0 }))));
           })
           .catch((error) => console.error("Failed to load team counts", error));
         const convData = await load(cursor, p, pagination.limit, false);
         if (requestId !== latestRequest.current) return;
 
-        setConversations(convData.conversations);
-        setNextPage(convData.nextPage);
-        if (convData.pagination) setPagination(convData.pagination as any);
+        listCache.set(pageKey, convData);
+        show(convData);
       } catch (error) {
         if (requestId !== latestRequest.current) return;
         console.error("Failed to load conversations", error);
+        if (cached) return;
         setLoadError("Conversations could not be loaded. Check your connection and try again.");
       } finally {
         if (requestId === latestRequest.current) setIsLoading(false);

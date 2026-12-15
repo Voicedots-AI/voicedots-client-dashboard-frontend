@@ -1,3 +1,4 @@
+import { memoryCache } from "@/lib/memoryCache";
 import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import {
@@ -47,6 +48,9 @@ const CATEGORY_CHIP: Record<string, string> = {
   "Not Assessable": "bg-[#EEF3FB] text-[#55648A]",
 };
 
+const detailCache = memoryCache<GetConversationDetailsResult>();
+const audioCache = memoryCache<Blob>();
+
 export function ConversationDetails() {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
@@ -75,21 +79,31 @@ export function ConversationDetails() {
   useEffect(() => {
     let stale = false;
     let url = "";
-    setData(null);
+    const key = `${user?.agent_id}:${id}`;
+    const cached = detailCache.get(key);
+    const play = (blob: Blob) => {
+      url = URL.createObjectURL(blob);
+      setAudioUrl(url);
+    };
+    setData(cached ?? null);
     setAudioUrl("");
-    setIsLoading(!!id);
+    setIsLoading(!!id && !cached);
     if (id) {
       // The transcript and the recording load separately, so a long recording
       // does not hold back the rest of the page.
       conversationsApi.getConversationDetails(id, user?.agent_id)
-        .then((response) => { if (!stale) setData(response); })
+        .then((response) => {
+          detailCache.set(key, response);
+          if (!stale) setData(response);
+        })
         .catch(() => undefined)
         .finally(() => { if (!stale) setIsLoading(false); });
-      conversationsApi.getConversationAudio(id, user?.agent_id)
+      const recording = audioCache.get(key);
+      if (recording) play(recording);
+      else conversationsApi.getConversationAudio(id, user?.agent_id)
         .then((blob) => {
-          if (stale) return;
-          url = URL.createObjectURL(blob);
-          setAudioUrl(url);
+          audioCache.set(key, blob);
+          if (!stale) play(blob);
         })
         .catch(() => undefined);
     }
