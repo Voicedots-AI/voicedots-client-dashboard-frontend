@@ -73,22 +73,31 @@ export function ConversationDetails() {
   }, [activeCall]);
 
   useEffect(() => {
-    async function fetchConversationDetails() {
-      try {
-        setIsLoading(true);
-        if (id) {
-          const response = await conversationsApi.getConversationDetails(id, user?.agent_id);
-          setData(response);
-          const audioBlob = await conversationsApi.getConversationAudio(id, user?.agent_id);
-          const url = URL.createObjectURL(audioBlob);
+    let stale = false;
+    let url = "";
+    setData(null);
+    setAudioUrl("");
+    setIsLoading(!!id);
+    if (id) {
+      // The transcript and the recording load separately, so a long recording
+      // does not hold back the rest of the page.
+      conversationsApi.getConversationDetails(id, user?.agent_id)
+        .then((response) => { if (!stale) setData(response); })
+        .catch(() => undefined)
+        .finally(() => { if (!stale) setIsLoading(false); });
+      conversationsApi.getConversationAudio(id, user?.agent_id)
+        .then((blob) => {
+          if (stale) return;
+          url = URL.createObjectURL(blob);
           setAudioUrl(url);
-        }
-      } finally {
-        setIsLoading(false);
-      }
+        })
+        .catch(() => undefined);
     }
-    fetchConversationDetails();
     outboundCallsApi.list().then(setOutboundAgents).catch(()=>setOutboundAgents([]));
+    return () => {
+      stale = true;
+      if (url) URL.revokeObjectURL(url);
+    };
   }, [id, user?.agent_id]);
 
 
