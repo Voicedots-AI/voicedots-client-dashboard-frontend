@@ -280,25 +280,33 @@ export function ConversationsPage() {
       try {
         setIsLoading(true);
         setLoadError("");
-        const convData = await conversationsApi.getConversations(
-          user?.agent_id,
-          cursor,
-          p,
-          pagination.limit,
-          startDate,
-          endDate,
-          source,
-          appliedSearch,
-          category,
-          undefined,
-          undefined,
-          JSON.parse(drilldownKey),
-          true
-        );
+        const load = (pageCursor: string | null, pageNumber: number, limit: number, includeTeam: boolean) =>
+          conversationsApi.getConversations(
+            user?.agent_id,
+            pageCursor,
+            pageNumber,
+            limit,
+            startDate,
+            endDate,
+            source,
+            appliedSearch,
+            category,
+            undefined,
+            undefined,
+            JSON.parse(drilldownKey),
+            includeTeam
+          );
+        // The team counts read every matching transcript, which can take many
+        // seconds, so they are asked for separately and never hold back the list.
+        void load(null, 1, 1, true)
+          .then(({ team: nextTeam = [] }) => {
+            if (requestId !== latestRequest.current) return;
+            // A narrow filter can match nothing; keep the team row in place (at zero) so it doesn't jump away.
+            setTeam((prev) => (nextTeam.length > 0 ? nextTeam : prev.map((m) => ({ ...m, count: 0 }))));
+          })
+          .catch((error) => console.error("Failed to load team counts", error));
+        const convData = await load(cursor, p, pagination.limit, false);
         if (requestId !== latestRequest.current) return;
-        // A narrow filter can match nothing; keep the team row in place (at zero) so it doesn't jump away.
-        const nextTeam = convData.team ?? [];
-        setTeam((prev) => (nextTeam.length > 0 ? nextTeam : prev.map((m) => ({ ...m, count: 0 }))));
 
         setConversations(convData.conversations);
         setNextPage(convData.nextPage);
