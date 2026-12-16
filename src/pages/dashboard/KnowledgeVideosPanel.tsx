@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FileSpreadsheet, FileText, Film, Image, Loader2, Pencil, Trash2, Upload } from "lucide-react";
+import { createPortal } from "react-dom";
+import { FileSpreadsheet, FileText, Film, Image, Loader2, Pencil, Trash2, Upload, X } from "lucide-react";
 import knowledgeAPI, { videoSrc, type KnowledgeVideo, type MediaKind } from "@/api/knowledge";
 import { BTN, BTN_DANGER, BTN_SECONDARY, CARD, CommsItem, EmptyState, INPUT, LABEL, Notice, Switch } from "@/components/comms/CommsKit";
 
@@ -141,25 +142,6 @@ export default function KnowledgeVideosPanel({ kind }: { kind: MediaKind }) {
               ) : (
                 <iframe key={`${v.id}-${revision}`} src={`${videoSrc(v)}/view?r=${revision}`} title={v.title} sandbox="" loading="lazy" className="aspect-video w-full border-0 bg-[#f5f3ff]" />
               )}
-              {editing?.id === v.id ? (
-                <div className="space-y-3 p-4">
-                  <label className={LABEL}>Name
-                    <input className={INPUT} value={editing.title} maxLength={120} onChange={(e) => setEditing({ ...editing, title: e.target.value })} />
-                  </label>
-                  <label className={LABEL}>Description
-                    <textarea className={`${INPUT} resize-y`} rows={8} value={editing.keywords} maxLength={2000} placeholder={info.hint} onChange={(e) => setEditing({ ...editing, keywords: e.target.value })} />
-                  </label>
-                  <label className={LABEL}>Replace file (optional)
-                    <input type="file" accept={info.accept} className="mt-1 block w-full text-[12px]" onChange={(e) => setEditing({ ...editing, file: e.target.files?.[0] ?? null })} />
-                  </label>
-                  <div className="flex gap-2">
-                    <button type="button" className={BTN} disabled={saving || !editing.title.trim()} onClick={saveEdit}>
-                      {saving && <Loader2 size={14} className="animate-spin" />} Save
-                    </button>
-                    <button type="button" className={BTN_SECONDARY} disabled={saving} onClick={() => setEditing(null)}>Cancel</button>
-                  </div>
-                </div>
-              ) : (
               <div className="space-y-2 p-4">
                 <h3 className="truncate text-[14px] font-semibold text-[#0B1B3F] dark:text-white">{v.title}</h3>
                 <p className="truncate text-[12px] text-[#6B7A99] dark:text-slate-400">{v.keywords || "No description"} · {mb(v.size_bytes)}</p>
@@ -169,10 +151,57 @@ export default function KnowledgeVideosPanel({ kind }: { kind: MediaKind }) {
                   <button type="button" className={BTN_DANGER} onClick={() => remove(v)}><Trash2 size={14} /> Delete</button>
                 </div>
               </div>
-              )}
             </article>
           ))}
         </CommsItem>
+      )}
+
+      {editing && createPortal(
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          onClick={() => { if (!saving) setEditing(null); }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="edit-knowledge-title"
+            className={`${CARD} w-full max-w-lg p-5`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h2 id="edit-knowledge-title" className="text-[16px] font-semibold text-[#0B1B3F] dark:text-white">
+                Edit {info.one}
+              </h2>
+              <button
+                type="button"
+                aria-label="Close modal"
+                disabled={saving}
+                onClick={() => setEditing(null)}
+                className="rounded-lg p-1.5 text-[#6B7A99] transition hover:bg-[#F4F9FF] hover:text-[#0B1B3F] disabled:opacity-50 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className="mt-4 space-y-3">
+              <label className={LABEL}>Name
+                <input className={INPUT} value={editing.title} maxLength={120} onChange={(e) => setEditing({ ...editing, title: e.target.value })} />
+              </label>
+              <label className={LABEL}>Description
+                <textarea className={`${INPUT} resize-y`} rows={6} value={editing.keywords} maxLength={2000} placeholder={info.hint} onChange={(e) => setEditing({ ...editing, keywords: e.target.value })} />
+              </label>
+              <label className={LABEL}>Replace file (optional)
+                <input type="file" accept={info.accept} className="mt-1 block w-full text-[12px] text-[#28395E] file:mr-3 file:rounded-xl file:border-0 file:bg-[#EEF3FB] file:px-3.5 file:py-2 file:text-sm file:font-semibold dark:text-slate-300" onChange={(e) => setEditing({ ...editing, file: e.target.files?.[0] ?? null })} />
+              </label>
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <button type="button" className={BTN_SECONDARY} disabled={saving} onClick={() => setEditing(null)}>Cancel</button>
+              <button type="button" className={BTN} disabled={saving || !editing.title.trim()} onClick={saveEdit}>
+                {saving && <Loader2 size={14} className="animate-spin" />} Save
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
       )}
     </>
   );

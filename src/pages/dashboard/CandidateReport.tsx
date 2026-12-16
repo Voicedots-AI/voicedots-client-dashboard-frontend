@@ -1,5 +1,5 @@
 import "./candidate-report-responsive.css";
-import InterviewAgentScores from './InterviewAgentScores';
+import InterviewAgentScores from './InterviewAgentScores.tsx';
 import {interviewAgentScores} from './interviewAgentScores';
 import {ReferenceScorecard} from '@/shared-assessment/ReferenceScorecard';
 import {invalidateStudentScorecard} from "./assessmentClient";

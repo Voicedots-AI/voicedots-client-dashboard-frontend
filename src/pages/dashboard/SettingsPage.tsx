@@ -576,13 +576,13 @@ export default function SettingsPage() {
         <SegmentTabs label="Settings sections" value={activeTab} onChange={setActiveTab} tabs={SETTINGS_TABS} />
       </CommsItem>
 
-      <CommsItem className="mx-auto w-full max-w-5xl space-y-5">
+      <CommsItem className="mx-auto grid w-full grid-cols-1 gap-4 lg:grid-cols-12">
 
         {/* ========================================================================= */}
         {/* TOP SECTION 1: Profile */}
         {/* ========================================================================= */}
         {showProfile && (
-          <section className={`${CARD} overflow-hidden`}>
+          <section className={`${CARD} h-full overflow-hidden lg:col-span-7`}>
             <div className="flex items-center gap-3 border-b border-sky-100 px-5 py-4 dark:border-white/[0.06] sm:px-6">
               <IconChip icon={User} from="#137EFD" to="#7732FD" size="h-9 w-9" iconSize="h-4 w-4" />
               <h2 className="text-[16px] font-semibold text-[#0B1B3F] dark:text-white">Profile</h2>
@@ -702,7 +702,7 @@ export default function SettingsPage() {
         {/* TOP SECTION 2: Password */}
         {/* ========================================================================= */}
         {showProfile && (
-          <section className={`${CARD} overflow-hidden`}>
+          <section className={`${CARD} h-full overflow-hidden lg:col-span-5`}>
             <div className="flex items-center gap-3 border-b border-sky-100 px-5 py-4 dark:border-white/[0.06] sm:px-6">
                <IconChip icon={Shield} from="#5B6B8C" to="#137EFD" size="h-9 w-9" iconSize="h-4 w-4" />
               <h2 className="text-[16px] font-semibold text-[#0B1B3F] dark:text-white">Password</h2>
@@ -779,7 +779,7 @@ export default function SettingsPage() {
         {/* BOX 1: Automatic follow-up email DISPATCH */}
         {/* ========================================================================= */}
         {showMessaging && (
-          <section className={`${CARD} overflow-hidden`}>
+          <section className={`${CARD} h-full overflow-hidden lg:col-span-7`}>
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-100 px-5 py-4 dark:border-white/[0.06] sm:px-6">
               <div className="flex items-center gap-2.5">
                 <IconChip icon={Mail} from="#ED5173" to="#FF8A3D" size="h-9 w-9" iconSize="h-4 w-4" />
@@ -1007,7 +1007,7 @@ export default function SettingsPage() {
         {/* BOX 2: Automatic WhatsApp follow-up DISPATCH */}
         {/* ========================================================================= */}
         {showMessaging && (
-          <section className={`${CARD} overflow-hidden`}>
+          <section className={`${CARD} h-full overflow-hidden lg:col-span-5`}>
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-100 px-5 py-4 dark:border-white/[0.06] sm:px-6">
               <div className="flex items-center gap-2.5">
                 <IconChip icon={MessageSquare} from="#1FB867" to="#14B8A6" size="h-9 w-9" iconSize="h-4 w-4" />
