@@ -17,6 +17,7 @@ import {
   EmotionCard,
   EscalationsCard,
   HomeDrillContext,
+  HomeOpenDrillContext,
   KpiCard,
   NAVY,
   RecentConversationsCard,
@@ -26,6 +27,7 @@ import {
   TopIntentsCard,
   type Trend,
 } from "./home/HomeWidgets";
+import { DrillModal } from "./home/DrillModal";
 
 /* ================= TYPES & HELPERS ================= */
 
@@ -193,6 +195,10 @@ export function HomePage() {
     setPreset(p);
     if (p !== "custom") setRange(getRangeFromPreset(p));
   }, []);
+
+  // Clicking a figure opens its conversations in a popup instead of leaving the dashboard.
+  const [drillHref, setDrillHref] = useState<string | null>(null);
+  const closeDrill = useCallback(() => setDrillHref(null), []);
 
   // Every figure links to Conversations with this range and channel applied.
   const drill = useCallback(
@@ -368,6 +374,7 @@ export function HomePage() {
       </motion.div>
 
       <HomeDrillContext.Provider value={drill}>
+      <HomeOpenDrillContext.Provider value={setDrillHref}>
       {/* KPI ROW — every card opens the conversations it counted */}
       <motion.div variants={item} className="grid grid-cols-2 gap-4 md:grid-cols-3 min-[1700px]:grid-cols-6">
         <KpiCard
@@ -482,6 +489,8 @@ export function HomePage() {
         <EscalationsCard insights={insights} loading={insightsLoading} />
         <ActionsCard summary={summary} loading={summaryLoading} />
       </motion.div>
+      {drillHref && <DrillModal href={drillHref} onClose={closeDrill} />}
+      </HomeOpenDrillContext.Provider>
       </HomeDrillContext.Provider>
     </motion.div>
   );

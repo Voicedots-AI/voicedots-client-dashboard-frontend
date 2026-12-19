@@ -102,6 +102,15 @@ function CardHeader({ title, action, children }: { title: ReactNode; action?: Re
 
 function ViewAll({ to, children = "View All" }: { to?: string; children?: ReactNode }) {
   const cls = "shrink-0 whitespace-nowrap text-[12px] font-semibold text-[#137EFD] hover:underline";
+  const openDrill = useContext(HomeOpenDrillContext);
+  // A link to the conversations list opens as a popup; anything else navigates.
+  if (to && openDrill && (to === CONVERSATIONS_PATH || to.startsWith(`${CONVERSATIONS_PATH}?`))) {
+    return (
+      <button type="button" onClick={() => openDrill(to)} className={cls}>
+        {children} →
+      </button>
+    );
+  }
   return to ? (
     <Link to={to} className={cls}>
       {children} →
@@ -119,6 +128,9 @@ function ViewAll({ to, children = "View All" }: { to?: string; children?: ReactN
  */
 export const HomeDrillContext = createContext<(filters?: DrilldownFilters) => string>(() => CONVERSATIONS_PATH);
 const useDrill = () => useContext(HomeDrillContext);
+
+/** Opens the conversations popup for a drill-down link. HomePage provides it. */
+export const HomeOpenDrillContext = createContext<((href: string) => void) | null>(null);
 
 export type TipContent = { title: string; rows?: [string, ReactNode][]; note?: ReactNode };
 
@@ -168,15 +180,21 @@ function DrillLink({
   children: ReactNode;
 }) {
   const href = useDrill()(filters);
+  const openDrill = useContext(HomeOpenDrillContext);
+  const cls = `group relative cursor-pointer text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#137EFD] ${className}`;
+  if (!openDrill) {
+    return (
+      <Link to={href} aria-label={label} className={cls}>
+        {children}
+        <HoverTip tip={tip} place={place} />
+      </Link>
+    );
+  }
   return (
-    <Link
-      to={href}
-      aria-label={label}
-      className={`group relative cursor-pointer transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#137EFD] ${className}`}
-    >
+    <button type="button" onClick={() => openDrill(href)} aria-label={label} className={cls}>
       {children}
       <HoverTip tip={tip} place={place} />
-    </Link>
+    </button>
   );
 }
 
@@ -396,11 +414,16 @@ export function SentimentTrendCard({
   /** Link to one IST day's conversations. */
   dayHref?: (date: string) => string;
 }) {
+  const openDrill = useContext(HomeOpenDrillContext);
   const navigate = useNavigate();
   const openDay = (state: unknown) => {
     const index = Number((state as { activeTooltipIndex?: number | string } | null)?.activeTooltipIndex);
     const point = Number.isInteger(index) ? points[index] : undefined;
-    if (point && point.total > 0 && dayHref) navigate(dayHref(point.date));
+    if (point && point.total > 0 && dayHref) {
+      const href = dayHref(point.date);
+      if (openDrill) openDrill(href);
+      else navigate(href);
+    }
   };
   const data = points.map((p) => ({
     label: dayLabel(p.date),
@@ -475,6 +498,7 @@ function Donut({
   size?: number;
 }) {
   const navigate = useNavigate();
+  const openDrill = useContext(HomeOpenDrillContext);
   // An all-zero pie renders nothing; show an empty grey ring instead.
   const hasData = slices.some((s) => s.value > 0);
   const data = hasData ? slices : [{ name: "None", value: 1, color: GRID, href: undefined, pct: undefined }];
@@ -488,7 +512,7 @@ function Donut({
                 key={s.name}
                 fill={s.color}
                 style={{ cursor: hasData && s.href ? "pointer" : undefined, outline: "none" }}
-                onClick={hasData && s.href ? () => navigate(s.href!) : undefined}
+                onClick={hasData && s.href ? () => (openDrill ? openDrill(s.href!) : navigate(s.href!)) : undefined}
               />
             ))}
           </Pie>
