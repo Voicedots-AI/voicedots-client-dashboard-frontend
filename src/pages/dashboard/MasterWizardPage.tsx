@@ -41,8 +41,8 @@ export default function MasterWizardPage() {
       </div>
     </nav>
     <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-      <h2 className="text-xl font-bold text-slate-900 dark:text-white">{step.title}</h2>
-      <p className="mb-5 mt-0.5 text-sm text-slate-500">{step.text}</p>
+      {!mode && <><h2 className="text-xl font-bold text-slate-900 dark:text-white">{step.title}</h2>
+      <p className="mb-5 mt-0.5 text-sm text-slate-500">{step.text}</p></>}
       <div key={step.key}>
         {mode && <WizardAcademicStructure mode={mode} onChanged={refresh} />}
         {step.key === 'students' && <EnrollStudentsStep revision={revision} />}

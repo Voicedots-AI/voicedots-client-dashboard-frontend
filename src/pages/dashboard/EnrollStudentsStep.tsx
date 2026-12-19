@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { collegeApi, collegeError, type CollegeStudent } from '@/api/collegeApi';
 import GDSelect from './GDSelect';
 import AddStudentDialog from './AddStudentDialog';
+import StudentExcelImport from './StudentExcelImport';
 import type { Structure } from './WizardAcademicStructure';
 
 const empty: Structure = { batch: [], degree: [], department: [], semester: [], section: [] };
@@ -94,6 +95,9 @@ export default function EnrollStudentsStep({ revision }: { revision: number }) {
       <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3 text-sm dark:border-slate-800 dark:bg-slate-900">
         <span>{eligible.length} matching student{eligible.length === 1 ? '' : 's'} · {selected.size} selected</span>
         <span className="flex gap-2">
+          {batch && degree && department && <StudentExcelImport students={students} onDone={message => { setNotice(message); setReload(v => v + 1); }}
+            target={{ batchLabel: batch.label, endYear: batch.end_year, program: degree.program_code, department: department.department_code, semesterId,
+              semesterNumber: semesters.find(s => s.id === semesterId)?.number ?? 0, sectionId, sectionName: sections.find(s => s.id === sectionId)?.name ?? '' }} />}
           <button type="button" className="rounded-lg border border-indigo-600 px-3 py-1.5 font-semibold text-indigo-700 dark:text-indigo-300" onClick={() => setAdding(true)}>+ Add student to this batch</button>
           <button type="button" className="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold" onClick={() => setSelected(new Set(eligible.map(s => s.id)))} disabled={!eligible.length}>Select all</button>
           <button type="button" className="rounded-lg bg-indigo-600 px-3 py-1.5 font-semibold text-white disabled:opacity-50" onClick={() => void enroll()} disabled={busy || !selected.size}>{busy ? 'Enrolling…' : 'Enroll selected'}</button>
