@@ -1,7 +1,7 @@
 import { useMasterWizard } from "@/hooks/useMasterWizard";
 import { useEffect, useState } from "react";
 import {
-  Building2, BarChart3, BriefcaseBusiness, GraduationCap, Home, MessageSquare, Mic, Settings, LogOut, Users, Radio, ChevronDown, BookOpen, TicketCheck, FileText, CalendarDays, LayoutDashboard,
+  Building2, BarChart3, BriefcaseBusiness, GraduationCap, Home, MessageSquare, Mic, Settings, LogOut, Users, Radio, ChevronDown, BookOpen, CalendarDays, LayoutDashboard,
 } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import authApi from "@/api/authApi";
@@ -37,14 +37,6 @@ export function Sidebar({ isOpen, onClose, isCollapsed }: SidebarProps) {
   const { access: collegeAccess, loading: collegeAccessLoading } = useCollegeAccess();
   const { enabled: emailEnabled } = useEmailCapabilities();
 
-  const questionPaperNavigation: NavItem = {
-    id: "question-papers", icon: FileText, label: "Question Paper Generation", path: "/dashboard/question-papers",
-    children: [
-      { id: "master-question-bank", label: "Master Question Bank", path: "/dashboard/question-papers/question-bank" },
-      { id: "paper-generation", label: "Paper Generation", path: "/dashboard/question-papers/paper-generation" },
-    ],
-  };
-
   const wizardState = useMasterWizard(user?.portal_role !== "placement_staff" && Boolean(collegeAccess?.enabled));
   const institutionLabel = wizardState === "enabled" ? "Master Wizard" : "Institution Management";
   const mentorOnly = collegeAccess?.is_mentor && collegeAccess.erp_role !== 'college_admin';
@@ -61,13 +53,11 @@ export function Sidebar({ isOpen, onClose, isCollapsed }: SidebarProps) {
     { id: "agents", icon: Mic, label: "Interview agents", path: "/dashboard/placement-management?view=agents" },
     { id: "placement-settings", icon: Settings, label: "Placement settings", path: "/dashboard/placement-management?view=settings" },
     { id: "erp", icon: BookOpen, label: "ERP", path: "/dashboard/erp" },
-    questionPaperNavigation,
     { id: "attendance", icon: Building2, label: institutionLabel, path: "/dashboard/attendance" },
   ] : [
     { id: "home", icon: Home, label: "Home", path: "/dashboard" },
     { id: "conversations", icon: MessageSquare, label: "Conversations", path: "/dashboard/conversations" },
     { id: "leads", icon: Users, label: "Leads", path: "/dashboard/leads" },
-    { id: "tickets", icon: TicketCheck, label: "Tickets", path: "/dashboard/tickets" },
     {
       id: "knowledge", icon: BookOpen, label: "Knowledge Base", path: "/dashboard/knowledge",
       children: [
@@ -84,7 +74,6 @@ export function Sidebar({ isOpen, onClose, isCollapsed }: SidebarProps) {
       ],
     },
     ...(collegeAccess?.enabled ? [{ id: "college", icon: GraduationCap, label: "Placement management", path: "/dashboard/placement-management",children:placementChildren }, { id: "attendance", icon: Building2, label: institutionLabel, path: "/dashboard/attendance" }, { id: "erp", icon: BookOpen, label: "ERP", path: "/dashboard/erp" }] : []),
-    ...(collegeAccess?.enabled ? [questionPaperNavigation] : []),
     { id: "settings", icon: Settings, label: "Settings", path: "/dashboard/settings" },
   ];
 

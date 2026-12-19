@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   X,
   Phone,
@@ -10,6 +10,7 @@ import {
 import type { Lead, LeadStatus } from "@/types/lead.types";
 import leadsApi from "@/api/leads";
 import { useAuth } from "@/context/AuthContext";
+import { outboundCallsApi, type OutboundAgent } from "@/api/outboundCalls";
 
 const TOPBAR_HEIGHT = 64;
 
@@ -46,7 +47,48 @@ export function LeadDetailsDrawer({
   const [notes, setNotes] = useState("");
   const [updating, setUpdating] = useState(false);
 
+  // AI calling: both Call and Schedule Call open the same confirm dialog.
+  const [agents, setAgents] = useState<OutboundAgent[]>([]);
+  const [showCall, setShowCall] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const [calling, setCalling] = useState(false);
+  const [callMsg, setCallMsg] = useState("");
+
+  useEffect(() => {
+    if (!isOpen) return;
+    outboundCallsApi.list().then(setAgents).catch(() => setAgents([]));
+  }, [isOpen]);
+
   if (!isOpen || !lead) return null;
+
+  const agent = agents[0];
+  const aiReady = !!agent && agent.platform_enabled && agent.enabled && agent.status === "active" && !!agent.outbound_trunk_id;
+  const leadPhone = lead.mobile || lead.phone || "";
+  const openCall = () => {
+    setConsent(false);
+    setCallMsg("");
+    setShowCall(true);
+  };
+  async function placeCall() {
+    if (!lead || !agent) return;
+    setCalling(true);
+    setCallMsg("");
+    try {
+      const result = await outboundCallsApi.create({
+        phone_agent_id: agent.id,
+        destination: leadPhone,
+        contact_name: lead.name || "Lead",
+        consent_confirmed: consent,
+        conversation_id: lead.conversation_id,
+      });
+      setCallMsg(result.user_message || `AI call queued (${result.id}).`);
+    } catch (e: any) {
+      const d = e?.response?.data?.detail;
+      setCallMsg(typeof d === "string" ? d : d?.reasons?.join(" · ") || d?.message || "Unable to place the call.");
+    } finally {
+      setCalling(false);
+    }
+  }
 
   async function handleStatusChange(newStatus: LeadStatus) {
     if (!lead) return;
@@ -142,8 +184,9 @@ export function LeadDetailsDrawer({
         <Action
           icon={<Phone size={16} />}
           label="Call"
-          disabled
-          title="Feature coming soon"
+          disabled={!leadPhone}
+          title={leadPhone ? "Call with AI" : "No phone number"}
+          onClick={openCall}
           tooltipVariant="blue"
         />
         <Action
@@ -256,6 +299,43 @@ export function LeadDetailsDrawer({
   )}
 </div>
 
+      {showCall && (
+        <div className="absolute inset-0 z-[70] flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-sm rounded-xl bg-white p-5 shadow-xl dark:bg-slate-900 dark:text-slate-100">
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-base font-semibold">Call with AI</h3>
+              <button onClick={() => setShowCall(false)} aria-label="Close" className="p-1 text-gray-400 hover:text-gray-700">
+                <X size={18} />
+              </button>
+            </div>
+            <p className="text-sm text-gray-600 dark:text-slate-300">
+              {lead.name || "Lead"} · <span className="font-medium">{leadPhone}</span>
+            </p>
+            {!aiReady ? (
+              <p className="mt-3 text-sm text-red-600">AI calling is not set up for this account.</p>
+            ) : (
+              <label className="mt-3 flex items-start gap-2 text-sm">
+                <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" />
+                <span>I confirm this person has agreed to be called.</span>
+              </label>
+            )}
+            {callMsg && <p className="mt-3 text-sm text-gray-700 dark:text-slate-300">{callMsg}</p>}
+            <div className="mt-4 flex justify-end gap-2">
+              <button onClick={() => setShowCall(false)} className="rounded-lg border px-3 py-2 text-sm">
+                Close
+              </button>
+              <button
+                onClick={placeCall}
+                disabled={!aiReady || !consent || calling}
+                className="rounded-lg bg-blue-600 px-3 py-2 text-sm text-white disabled:opacity-50"
+              >
+                {calling ? "Calling…" : "Start AI Call"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* ================= STICKY FOOTER ================= */}
       <div className="border-t px-5 py-4 bg-white dark:bg-slate-900">
         <p className="text-xs text-gray-500 mb-2">Next Suggested Action</p>
@@ -263,8 +343,9 @@ export function LeadDetailsDrawer({
         <div className="flex gap-3">
           <Action
             label="Schedule Call"
-            disabled
-            title="Feature coming soon"
+            disabled={!leadPhone}
+            title={leadPhone ? "Call with AI" : "No phone number"}
+            onClick={openCall}
             tooltipVariant="blue"
           />
           <Action
