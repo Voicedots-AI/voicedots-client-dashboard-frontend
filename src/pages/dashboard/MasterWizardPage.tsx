@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router-dom';
 import WizardAcademicStructure from './WizardAcademicStructure';
 import EnrollStudentsStep from './EnrollStudentsStep';
 import TeachersStep from './TeachersStep';
-import { PlacementStaffManagement } from './CollegeManagementPage';
 
 const steps = [
   { key: 'batches', title: 'Batch Year', short: 'Batch', text: 'Manage admission batches for your institution.' },
@@ -11,7 +10,7 @@ const steps = [
   { key: 'departments', title: 'Department & Sections', short: 'Dept.', text: 'Add departments to a degree and set up their sections.' },
   { key: 'semesters', title: 'Semester', short: 'Sem.', text: 'Define the academic period of each semester.' },
   { key: 'students', title: 'Student Enrollment', short: 'Students', text: 'Place students in a semester and section.' },
-  { key: 'staff', title: 'Staff Details', short: 'Staff', text: 'Add teachers to a section, and manage placement staff logins.' },
+  { key: 'staff', title: 'Staff Details', short: 'Staff', text: 'Add teachers to a section.' },
 ] as const;
 
 export default function MasterWizardPage() {
@@ -46,7 +45,7 @@ export default function MasterWizardPage() {
       <div key={step.key}>
         {mode && <WizardAcademicStructure mode={mode} onChanged={refresh} />}
         {step.key === 'students' && <EnrollStudentsStep revision={revision} />}
-        {step.key === 'staff' && <><TeachersStep revision={revision} /><PlacementStaffManagement mode="roster" /></>}
+        {step.key === 'staff' && <TeachersStep revision={revision} />}
       </div>
     </div>
     <div className="flex justify-between">
