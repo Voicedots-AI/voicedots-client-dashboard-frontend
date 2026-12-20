@@ -24,12 +24,10 @@ const SettingsPage = lazy(() => import("@/pages/dashboard/SettingsPage"));
 const CallingPage = lazy(() => import("@/pages/dashboard/communications/CallingPage"));
 const WhatsAppPage = lazy(() => import("@/pages/dashboard/communications/WhatsAppPage"));
 const EmailPage = lazy(() => import("@/pages/dashboard/email/EmailPage"));
-const InboxPage = lazy(() => import("@/pages/dashboard/email/EmailWorkspacePages").then((m) => ({ default: m.InboxPage })));
 const SingleEmailPage = lazy(() => import("@/pages/dashboard/email/EmailWorkspacePages").then((m) => ({ default: m.SingleEmailPage })));
 const EmailTemplatesPage = lazy(() => import("@/pages/dashboard/email/EmailWorkspacePages").then((m) => ({ default: m.TemplatesPage })));
 const EmailCampaignsPage = lazy(() => import("@/pages/dashboard/email/EmailWorkspacePages").then((m) => ({ default: m.CampaignsPage })));
 const EmailAutomationsPage = lazy(() => import("@/pages/dashboard/email/EmailWorkspacePages").then((m) => ({ default: m.AutomationsPage })));
-const EmailSettingsPage = lazy(() => import("@/pages/dashboard/email/EmailWorkspacePages").then((m) => ({ default: m.EmailSettingsPage })));
 
 const PageLoader = () => <div className="flex min-h-48 items-center justify-center text-sm font-medium text-slate-500">Loading…</div>;
 
@@ -80,13 +78,13 @@ const AppRoutes = () => {
           {/* GMAIL CHANNEL — organization entitlement required */}
           <Route element={<EmailFeatureGuard />}>
             <Route path="communications/gmail" element={<EmailPage />}>
-              <Route index element={<Navigate to="inbox" replace />} />
-              <Route path="inbox" element={<InboxPage />} />
+              <Route index element={<Navigate to="single" replace />} />
+              <Route path="inbox" element={<Navigate to="../single" replace />} />
               <Route path="single" element={<SingleEmailPage />} />
               <Route path="templates" element={<EmailTemplatesPage />} />
               <Route path="campaigns" element={<EmailCampaignsPage />} />
               <Route path="automations" element={<EmailAutomationsPage />} />
-              <Route path="settings" element={<EmailSettingsPage />} />
+              <Route path="settings" element={<Navigate to="../single" replace />} />
             </Route>
           </Route>
           <Route path="communications/email/*" element={<Navigate to="/dashboard/communications/gmail" replace />} />

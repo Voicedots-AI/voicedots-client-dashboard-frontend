@@ -11,6 +11,7 @@ import type { Lead, LeadStatus } from "@/types/lead.types";
 import leadsApi from "@/api/leads";
 import { useAuth } from "@/context/AuthContext";
 import { outboundCallsApi, type OutboundAgent } from "@/api/outboundCalls";
+import LeadEmailDialog from "@/components/email/LeadEmailDialog";
 
 const TOPBAR_HEIGHT = 64;
 
@@ -53,6 +54,7 @@ export function LeadDetailsDrawer({
   const [consent, setConsent] = useState(false);
   const [calling, setCalling] = useState(false);
   const [callMsg, setCallMsg] = useState("");
+  const [showEmail, setShowEmail] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -192,8 +194,9 @@ export function LeadDetailsDrawer({
         <Action
           icon={<Mail size={16} />}
           label="Email"
-          disabled
-          title="Feature coming soon"
+          disabled={!lead.email}
+          title={lead.email ? "Send an email template" : "No email address"}
+          onClick={() => setShowEmail(true)}
           tooltipVariant="indigo"
         />
         <Action
@@ -298,6 +301,8 @@ export function LeadDetailsDrawer({
     </div>
   )}
 </div>
+
+      {showEmail && <LeadEmailDialog lead={lead} onClose={() => setShowEmail(false)} />}
 
       {showCall && (
         <div className="absolute inset-0 z-[70] flex items-center justify-center bg-black/40 p-4">

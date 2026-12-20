@@ -4,6 +4,7 @@ import { BTN, BTN_DANGER, BTN_SECONDARY, CARD, EmptyState, INPUT, LABEL, Section
 import CampaignAudienceSelector, { type SelectedContact } from "@/components/campaigns/CampaignAudienceSelector";
 import emailApi, { type EmailAccount, type EmailTemplate, type EmailThread, type EmailThreadDetail } from "@/api/emailApi";
 import { apiErrorDetail } from "@/lib/apiError";
+import RichEmailEditor, { markdownToEmailHtml } from "@/components/email/RichEmailEditor";
 
 type ThreadResponse = { threads: EmailThread[] };
 
@@ -114,9 +115,7 @@ export function InboxPage() {
 }
 
 export function SingleEmailPage() {
-  const [accounts, setAccounts] = useState<EmailAccount[]>([]);
   const [templates, setTemplates] = useState<EmailTemplate[]>([]);
-  const [selectedAccount, setSelectedAccount] = useState("");
   const [selectedTemplateId, setSelectedTemplateId] = useState("");
   const [to, setTo] = useState("");
   const [subject, setSubject] = useState("");
@@ -125,10 +124,6 @@ export function SingleEmailPage() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    emailApi.accounts().then((accs) => {
-      setAccounts(accs);
-      if (accs.length > 0) setSelectedAccount(accs[0].id);
-    }).catch(() => setAccounts([]));
     emailApi.templates().then(setTemplates).catch(() => setTemplates([]));
   }, []);
 
@@ -150,7 +145,6 @@ export function SingleEmailPage() {
   };
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!selectedAccount) return setMessage("Please connect an Email account first in Settings.");
     if (!to.trim()) return setMessage("Please enter a recipient email address.");
     setBusy(true);
     setMessage("");
@@ -164,12 +158,12 @@ export function SingleEmailPage() {
       } catch {
         parsedVars = {};
       }
+      // No account_id: the backend sends through the college's verified sender.
       await emailApi.send({
-        account_id: selectedAccount,
         to: [to.trim()],
         subject: subject.trim() || "No Subject",
         body_text: bodyText.trim(),
-        body_html: "",
+        body_html: markdownToEmailHtml(bodyText.trim()),
         template_version_id: selectedTemplateId || null,
         variables: parsedVars,
         attachment_ids: uploaded.map((x) => x.id),
@@ -181,8 +175,8 @@ export function SingleEmailPage() {
       setBodyText("");
       setSelectedTemplateId("");
       setVariablesJson("{}");
-    } catch (err: any) {
-      setMessage(`Failed: ${err.message || "Could not send email"}`);
+    } catch (err) {
+      setMessage(`Failed: ${apiErrorDetail(err) || (err as Error).message || "Could not send email"}`);
     } finally {
       setBusy(false);
     }
@@ -197,26 +191,6 @@ export function SingleEmailPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className={LABEL}>From Account *</label>
-          <select
-            className={INPUT}
-            disabled={!accounts.length}
-            value={selectedAccount}
-            onChange={(e) => setSelectedAccount(e.target.value)}
-          >
-            {accounts.length === 0 ? (
-              <option value="">No email accounts connected yet (go to Settings)</option>
-            ) : (
-              accounts.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.email_address} ({a.provider})
-                </option>
-              ))
-            )}
-          </select>
-        </div>
-
         <div>
           <label className={LABEL}>Choose Template (Optional)</label>
           <select
@@ -302,13 +276,14 @@ export function SingleEmailPage() {
       <label className="block cursor-pointer rounded-xl border border-dashed border-sky-200 bg-[#F8FBFF] p-3 text-xs transition hover:border-[#137EFD] dark:border-white/10 dark:bg-white/[0.02] dark:hover:border-[#137EFD]">
         <Paperclip className="mr-2 inline text-slate-400" size={16} />
         <span className="font-medium text-slate-700 dark:text-slate-300">Attachments</span>
-        <input name="attachments" type="file" multiple className="ml-3 text-xs" />
+        <input name="attachments" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.jpg,.jpeg,.png" className="ml-3 text-xs" />
+        <span className="mt-1 block text-[11px] text-slate-500">PDF, Word, Excel, PowerPoint or images · up to 25 MB each</span>
       </label>
 
       <div className="flex items-center gap-4">
         <button
           type="submit"
-          disabled={busy || !accounts.length}
+          disabled={busy}
           className={BTN}
         >
           {busy ? <Loader2 className="animate-spin" size={14} /> : <Send size={14} />}
@@ -330,13 +305,19 @@ export function TemplatesPage() {
   const [preview, setPreview] = useState<Record<string, string> | null>(null);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
-  const load = () => emailApi.templates().then(setItems);
-  useEffect(() => { void load(); }, []);
+  const [loadError, setLoadError] = useState("");
+  const [subject, setSubject] = useState("");
+  const [body, setBody] = useState("");
+  const load = () => emailApi.templates().then(t => { setItems(t); setLoadError(""); });
+  useEffect(() => { void load().catch(error => setLoadError(apiErrorDetail(error) || "Templates could not be loaded. Refresh to try again.")); }, []);
+  // The editor is controlled: show the chosen template's subject and body, or a blank one.
+  const choose = (t: EmailTemplate | null) => { setSelected(t); setSubject(t?.version?.subject ?? ""); setBody(t?.version?.body_text ?? ""); };
 
   const save = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    const p = { name: f.get("name"), category: f.get("category"), subject: f.get("subject"), body_text: f.get("body_text"), body_html: f.get("body_html") };
+    if (!body.trim()) { setNotice("Write the email body."); return; }
+    const p = { name: f.get("name"), category: f.get("category"), subject, body_text: body, body_html: markdownToEmailHtml(body) };
     setSaving(true);
     setNotice("");
     try {
@@ -350,17 +331,15 @@ export function TemplatesPage() {
       return;
     }
     setNotice(selected ? "New version saved." : "Template created.");
-    setSelected(null);
+    choose(null);
     setPreview(null);
     setSaving(false);
     // The save already succeeded; a failed refresh must not report it as failed.
     await load().catch(() => setNotice("Template saved. Refresh the page to see it in the list."));
   };
 
-  const runPreview = async (form: HTMLFormElement | null) => {
-    if (!form) return;
-    const f = new FormData(form);
-    setPreview(await emailApi.previewTemplate({ subject: f.get("subject"), body_text: f.get("body_text") || "", body_html: f.get("body_html") || "", variables: {} }));
+  const runPreview = async () => {
+    setPreview(await emailApi.previewTemplate({ subject, body_text: body, body_html: markdownToEmailHtml(body), variables: {} }));
   };
 
   const k = selected?.id ?? "new";
@@ -370,12 +349,14 @@ export function TemplatesPage() {
       <aside className={`${CARD} h-fit p-2`} aria-label="Templates">
         <button
           type="button"
-          onClick={() => { setSelected(null); setPreview(null); setNotice(""); }}
+          onClick={() => { choose(null); setPreview(null); setNotice(""); }}
           className={`mb-1 flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition-colors ${!selected ? "bg-[#E3EEFF] text-[#0F5FC4] dark:bg-blue-500/10 dark:text-blue-300" : "text-[#137EFD] hover:bg-[#F4F9FF] dark:hover:bg-white/[0.04]"}`}
         >
           <Plus size={15} /> New template
         </button>
-        {items.length === 0 ? (
+        {loadError ? (
+          <p role="alert" className="px-3 py-6 text-center text-[12px] text-red-600">{loadError}</p>
+        ) : items.length === 0 ? (
           <p className="px-3 py-6 text-center text-[12px] text-[#6B7A99] dark:text-slate-400">No templates yet. Create your first one.</p>
         ) : (
           <ul className="space-y-0.5">
@@ -386,7 +367,7 @@ export function TemplatesPage() {
                   <button
                     type="button"
                     aria-current={active ? "true" : undefined}
-                    onClick={() => { setPreview(null); setNotice(""); emailApi.template(t.id).then(setSelected); }}
+                    onClick={() => { setPreview(null); setNotice(""); emailApi.template(t.id).then(choose); }}
                     className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-[#137EFD] ${active ? "bg-[#FFF0F3] dark:bg-rose-500/[0.08]" : "hover:bg-[#F4F9FF] dark:hover:bg-white/[0.04]"}`}
                   >
                     <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${active ? "bg-gradient-to-br from-[#ED5173] to-[#FF8A3D] text-white" : "bg-[#EEF3FB] text-[#6B7A99] dark:bg-white/[0.06] dark:text-slate-400"}`}>
@@ -413,12 +394,11 @@ export function TemplatesPage() {
           <label className={LABEL}>Template name<input name="name" key={k + "name"} defaultValue={selected?.name} required placeholder="e.g. Admission follow-up" className={INPUT} /></label>
           <label className={LABEL}>Category<input name="category" key={k + "category"} defaultValue={selected?.category || "general"} className={INPUT} /></label>
         </div>
-        <label className={LABEL}>Subject<input name="subject" key={k + "subject"} defaultValue={selected?.version?.subject} required placeholder="Hi {{name}}, your application update" className={INPUT} /></label>
-        <label className={LABEL}>Plain-text body<textarea name="body_text" key={k + "text"} defaultValue={selected?.version?.body_text} rows={8} className={INPUT} /></label>
-        <label className={LABEL}>HTML body <span className="font-normal text-[#9AA8C2]">(optional)</span><textarea name="body_html" key={k + "html"} defaultValue={selected?.version?.body_html} rows={6} className={`${INPUT} font-mono text-xs`} /></label>
+        <label className={LABEL}>Subject<input name="subject" value={subject} onChange={e => setSubject(e.target.value)} required placeholder="Hi {{name}}, your application update" className={INPUT} /></label>
+        <div className={LABEL}>Email body<div className="mt-1.5"><RichEmailEditor key={k} value={body} onChange={setBody} subject={subject || "(no subject)"} brochure={false} /></div></div>
         <div className="flex flex-wrap items-center gap-2 border-t border-sky-100 pt-4 dark:border-white/[0.06]">
           <button type="submit" disabled={saving} className={BTN}>{saving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}{selected ? "Save new version" : "Create template"}</button>
-          <button type="button" onClick={(e) => runPreview(e.currentTarget.form)} className={BTN_SECONDARY}><Eye size={15} /> Preview</button>
+          <button type="button" onClick={() => void runPreview()} className={BTN_SECONDARY}><Eye size={15} /> Preview</button>
           {selected && <button type="button" onClick={async () => { await emailApi.duplicateTemplate(selected.id); await load(); setNotice("Template duplicated."); }} className={BTN_SECONDARY}><Copy size={15} /> Duplicate</button>}
           {notice && <span className="text-[13px] text-[#6B7A99] dark:text-slate-400">{notice}</span>}
         </div>
@@ -439,12 +419,9 @@ export function TemplatesPage() {
     </div>
   );
 }
-const BREVO = "brevo";
-
 export function CampaignsPage() {
   const [items, setItems] = useState<Array<Record<string, any>>>([]);
   const [templates, setTemplates] = useState<EmailTemplate[]>([]);
-  const [accounts, setAccounts] = useState<EmailAccount[]>([]);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -453,9 +430,6 @@ export function CampaignsPage() {
   const [campaignName, setCampaignName] = useState("");
   const [selectedTemplateId, setSelectedTemplateId] = useState("");
   const [senderName, setSenderName] = useState("");
-  const [senderEmail, setSenderEmail] = useState("");
-  // A connected Gmail account id, or BREVO for a verified Brevo sender address.
-  const [senderAccountId, setSenderAccountId] = useState("");
   const [manualRecipients, setManualRecipients] = useState("");
   const [stagedContacts, setStagedContacts] = useState<SelectedContact[]>([]);
   const [stagedFile, setStagedFile] = useState<File | null>(null);
@@ -471,16 +445,7 @@ export function CampaignsPage() {
   useEffect(() => {
     load();
     emailApi.templates().then(setTemplates).catch(() => {});
-    emailApi.accounts().then((accs) => {
-      setAccounts(accs);
-      const gmail = accs.find((a) => a.provider === "google" && a.status === "connected");
-      setSenderAccountId(gmail ? gmail.id : BREVO);
-      if (gmail) setSenderName((name) => name || gmail.display_name || "");
-    }).catch(() => setSenderAccountId(BREVO));
   }, []);
-
-  const gmailAccounts = accounts.filter((a) => a.provider === "google");
-  const sendingAccount = gmailAccounts.find((a) => a.id === senderAccountId);
 
   const totalSelectedRecipients = stagedContacts.length + (manualRecipients ? manualRecipients.split(/[\n,]/).filter((x) => x.trim().includes("@")).length : 0);
 
@@ -493,12 +458,6 @@ export function CampaignsPage() {
     try {
       if (!selectedTemplateId) {
         throw new Error("Please select an approved email template.");
-      }
-      if (sendingAccount && sendingAccount.status !== "connected") {
-        throw new Error(`${sendingAccount.email_address} is not connected. Reconnect it in Email settings first.`);
-      }
-      if (!sendingAccount && !senderEmail.trim()) {
-        throw new Error("Please enter the verified Brevo sender email.");
       }
       if (scheduleMode === "timer" && scheduledFor && new Date(scheduledFor).getTime() < Date.now()) {
         throw new Error("The scheduled time is in the past. Pick a later time or choose Send now.");
@@ -514,11 +473,10 @@ export function CampaignsPage() {
       const campaign: any = await emailApi.createCampaign({
         name: campaignName.trim(),
         template_version_id: selectedTemplateId,
-        sender_name: senderName.trim() || "VoiceDots Mailer",
+        // The backend picks the college's verified sender address.
+        sender_name: senderName.trim(),
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        ...(sendingAccount
-          ? { transport: "gmail", email_account_id: sendingAccount.id }
-          : { transport: "brevo", sender_email: senderEmail.trim() }),
+        transport: "brevo",
       });
 
       // 2. ADD RECIPIENTS FROM LEADS / STUDENTS / MANUAL
@@ -571,7 +529,7 @@ export function CampaignsPage() {
         await load();
         throw new Error(`${apiErrorDetail(err) || "The campaign couldn't be scheduled."} It was saved as a draft.`);
       }
-      const via = sendingAccount ? ` from ${sendingAccount.email_address}` : "";
+      const via = campaign.sender_email ? ` from ${campaign.sender_email}` : "";
       const skipped = result?.skipped
         ? ` ${result.skipped} recipient(s) were skipped because they have no value for ${(result.missing_variables || []).map((v) => `{{${v}}}`).join(", ") || "the template variables"}.`
         : "";
@@ -665,52 +623,15 @@ export function CampaignsPage() {
 
           <div>
             <label className={LABEL}>
-              Sender Name *
+              Sender Name
             </label>
             <input
-              required
               value={senderName}
               onChange={(e) => setSenderName(e.target.value)}
-              placeholder="Verified Sender Name (e.g. Placement Cell)"
+              placeholder="DSCET Admissions"
               className={INPUT}
             />
-          </div>
-
-          <div>
-            <label className={LABEL}>
-              Send From *
-            </label>
-            <select
-              value={senderAccountId}
-              onChange={(e) => {
-                setSenderAccountId(e.target.value);
-                const acc = gmailAccounts.find((a) => a.id === e.target.value);
-                if (acc?.display_name) setSenderName(acc.display_name);
-              }}
-              className={INPUT}
-            >
-              {gmailAccounts.map((a) => (
-                <option key={a.id} value={a.id} disabled={a.status !== "connected"}>
-                  {a.email_address} (Gmail{a.status !== "connected" ? ` – ${a.status}, reconnect in Settings` : ""})
-                </option>
-              ))}
-              <option value={BREVO}>Other verified sender (Brevo)</option>
-            </select>
-            {senderAccountId === BREVO && (
-              <input
-                type="email"
-                required
-                value={senderEmail}
-                onChange={(e) => setSenderEmail(e.target.value)}
-                placeholder="Sender email verified in Brevo"
-                className={`${INPUT} mt-2`}
-              />
-            )}
-            {!gmailAccounts.length && (
-              <p className="mt-1 text-[11px] text-[#6B7A99] dark:text-slate-400">
-                Connect a Gmail account in Email settings to send campaigns from it.
-              </p>
-            )}
+            <p className="mt-1 text-[11px] text-[#6B7A99] dark:text-slate-400">Sent from the college&apos;s verified email address.</p>
           </div>
         </div>
 

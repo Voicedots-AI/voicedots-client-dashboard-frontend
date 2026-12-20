@@ -3,6 +3,7 @@ import { collegeApi, collegeError, type CollegeStudent } from '@/api/collegeApi'
 import GDSelect from './GDSelect';
 import AddStudentDialog from './AddStudentDialog';
 import StudentExcelImport from './StudentExcelImport';
+import { readWizardPick, saveWizardPick } from './wizardSelection';
 import type { Structure } from './WizardAcademicStructure';
 
 const empty: Structure = { batch: [], degree: [], department: [], semester: [], section: [] };
@@ -10,11 +11,13 @@ const empty: Structure = { batch: [], degree: [], department: [], semester: [], 
 export default function EnrollStudentsStep({ revision }: { revision: number }) {
   const [structure, setStructure] = useState<Structure>(empty);
   const [students, setStudents] = useState<CollegeStudent[]>([]);
-  const [batchId, setBatchId] = useState('');
-  const [degreeId, setDegreeId] = useState('');
-  const [departmentId, setDepartmentId] = useState('');
-  const [semesterId, setSemesterId] = useState('');
-  const [sectionId, setSectionId] = useState('');
+  const [pick] = useState(readWizardPick);
+  const [batchId, setBatchId] = useState(pick.batchId);
+  const [degreeId, setDegreeId] = useState(pick.degreeId);
+  const [departmentId, setDepartmentId] = useState(pick.departmentId);
+  const [semesterId, setSemesterId] = useState(pick.semesterId);
+  const [sectionId, setSectionId] = useState(pick.sectionId);
+  useEffect(() => { saveWizardPick({ batchId, degreeId, departmentId, semesterId, sectionId }); }, [batchId, degreeId, departmentId, semesterId, sectionId]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -41,6 +44,17 @@ export default function EnrollStudentsStep({ revision }: { revision: number }) {
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [revision, reload]);
+
+  // A remembered selection may point at records deleted since; drop what no longer exists.
+  useEffect(() => {
+    if (!loadedOnce.current) return;
+    const has = (rows: { id: string }[], id: string) => !id || rows.some(r => r.id === id);
+    if (!has(structure.batch, batchId)) { setBatchId(''); setDegreeId(''); setDepartmentId(''); setSemesterId(''); setSectionId(''); return; }
+    if (!has(structure.degree, degreeId)) { setDegreeId(''); setDepartmentId(''); setSemesterId(''); setSectionId(''); return; }
+    if (!has(structure.department, departmentId)) { setDepartmentId(''); setSemesterId(''); setSectionId(''); return; }
+    if (!has(structure.semester, semesterId)) setSemesterId('');
+    if (!has(structure.section, sectionId)) setSectionId('');
+  }, [structure, batchId, degreeId, departmentId, semesterId, sectionId]);
 
   const degrees = structure.degree.filter(d => d.batch_id === batchId);
   const departments = structure.department.filter(d => d.batch_degree_id === degreeId);

@@ -1,13 +1,11 @@
-import { FileText, Inbox, Mail, Megaphone, PenSquare, Settings } from "lucide-react";
+import { FileText, Mail, Megaphone, PenSquare } from "lucide-react";
 import { NavLink, Outlet } from "react-router-dom";
 import { ChannelHero, CommsItem, CommsShell } from "@/components/comms/CommsKit";
 
 const tabs = [
-  ["Inbox", "/dashboard/communications/gmail/inbox", Inbox],
   ["Compose", "/dashboard/communications/gmail/single", PenSquare],
   ["Templates", "/dashboard/communications/gmail/templates", FileText],
   ["Campaigns", "/dashboard/communications/gmail/campaigns", Megaphone],
-  ["Settings", "/dashboard/communications/gmail/settings", Settings],
 ] as const;
 
 export default function EmailPage() {
@@ -17,12 +15,12 @@ export default function EmailPage() {
         <ChannelHero
           tone="mail"
           icon={Mail}
-          title="Gmail"
-          description="Read and reply to your connected mailbox, send one-off emails, and run template campaigns to leads and students."
+          title="Email"
+          description="Send one-off emails, build templates, and run template campaigns to leads and students."
         />
       </CommsItem>
       <CommsItem>
-        <nav aria-label="Gmail sections" className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl bg-white p-1 shadow-sm ring-1 ring-sky-100 dark:bg-[#0F1A33] dark:ring-white/[0.07]">
+        <nav aria-label="Email sections" className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl bg-white p-1 shadow-sm ring-1 ring-sky-100 dark:bg-[#0F1A33] dark:ring-white/[0.07]">
           {tabs.map(([label, path, Icon]) => (
             <NavLink
               key={path}

@@ -14,3 +14,14 @@ export function academicStepRequirement(_step: number): [string, string] | null 
   // Parent selections are collected in add dialogs or the student import workbook.
   return null;
 }
+
+/** Last batch → section chosen in the Master Wizard, used to pre-fill the next form. */
+export type WizardPick = { batchId: string; degreeId: string; departmentId: string; semesterId: string; sectionId: string };
+const pickKey = 'masterWizardPick';
+export const emptyPick: WizardPick = { batchId: '', degreeId: '', departmentId: '', semesterId: '', sectionId: '' };
+export function readWizardPick(): WizardPick {
+  try { return { ...emptyPick, ...JSON.parse(sessionStorage.getItem(pickKey) || '{}') }; } catch { return emptyPick; }
+}
+export function saveWizardPick(pick: WizardPick) {
+  try { sessionStorage.setItem(pickKey, JSON.stringify(pick)); } catch { /* private mode: pre-fill is optional */ }
+}

@@ -9,6 +9,7 @@ import {
   ListOrdered,
   Quote,
   Link2,
+  ImagePlus,
   Minus,
   Sparkles,
   Eye,
@@ -31,6 +32,46 @@ interface RichEmailEditorProps {
   subject?: string;
   collegeName?: string;
   brochureName?: string;
+  /** false: a general template (no brochure card); preview and HTML show exactly what is sent. */
+  brochure?: boolean;
+}
+
+const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const inline = (line: string) => escapeHtml(line)
+  .replace(/!\[([^\]]*)\]\((https:\/\/[^)\s]+)\)/g, '<img src="$2" alt="$1" width="560">')
+  .replace(/&lt;u&gt;(.*?)&lt;\/u&gt;/g, "<u>$1</u>")
+  .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+  .replace(/(^|[^*])\*(?!\s)(.+?)\*/g, "$1<em>$2</em>")
+  .replace(/(^|[^!"])\[([^\]]+)\]\(((?:https?:\/\/|mailto:)[^)\s]+)\)/g, '$1<a href="$3">$2</a>');
+
+/** The editor's simple Markdown (bold, italic, underline, heading, lists, quote, link, line) as email HTML. */
+export function markdownToEmailHtml(text: string): string {
+  const out: string[] = [];
+  let list: "ul" | "ol" | null = null;
+  let para: string[] = [];
+  const flushPara = () => { if (para.length) { out.push(`<p>${para.join("<br>")}</p>`); para = []; } };
+  const closeList = () => { if (list) { out.push(`</${list}>`); list = null; } };
+  for (const raw of text.replace(/\r\n?/g, "\n").split("\n")) {
+    const line = raw.trimEnd();
+    const bullet = /^\s*[-*]\s+(.*)$/.exec(line), numbered = /^\s*\d+\.\s+(.*)$/.exec(line);
+    if (bullet || numbered) {
+      flushPara();
+      const kind = bullet ? "ul" : "ol";
+      if (list !== kind) { closeList(); out.push(`<${kind}>`); list = kind; }
+      out.push(`<li>${inline((bullet || numbered)![1])}</li>`);
+      continue;
+    }
+    closeList();
+    if (!line.trim()) { flushPara(); continue; }
+    if (/^---+$/.test(line.trim())) { flushPara(); out.push("<hr>"); continue; }
+    const heading = /^#{1,3}\s+(.*)$/.exec(line);
+    if (heading) { flushPara(); out.push(`<h2>${inline(heading[1])}</h2>`); continue; }
+    const quote = /^>\s?(.*)$/.exec(line);
+    if (quote) { flushPara(); out.push(`<blockquote>${inline(quote[1])}</blockquote>`); continue; }
+    para.push(inline(line));
+  }
+  flushPara(); closeList();
+  return out.join("\n");
 }
 
 const VARIABLES = [
@@ -69,6 +110,7 @@ export default function RichEmailEditor({
   subject = "Official Course Brochure & Admissions Guide — 2026",
   collegeName = "Dhanalakshmi Srinivasan CET",
   brochureName = "DSCET_Admissions_Brochure_2026.pdf",
+  brochure = true,
 }: RichEmailEditorProps) {
   const [tab, setTab] = useState<"edit" | "preview" | "html">("edit");
   const [copied, setCopied] = useState(false);
@@ -123,6 +165,14 @@ export default function RichEmailEditor({
     if (!url) return;
     const label = prompt("Enter link text:", "Visit College Website") || url;
     applyFormat(`[${label}](`, `${url})`, "");
+  };
+
+  const insertImage = () => {
+    const url = (prompt("Image URL (must start with https://):", "https://") || "").trim();
+    if (!url || url === "https://") return;
+    if (!/^https:\/\/\S+$/.test(url)) { alert("Use a public image link that starts with https://"); return; }
+    const alt = prompt("Short description of the image:", "College campus") || "Image";
+    applyFormat(`\n![${alt.replace(/[[\]]/g, "")}](${url})\n`, "", "");
   };
 
   const resetToDefault = () => {
@@ -293,6 +343,15 @@ export default function RichEmailEditor({
             </button>
             <button
               type="button"
+              onClick={insertImage}
+              title="Insert Image"
+              aria-label="Insert Image"
+              className="flex h-7 w-7 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+            >
+              <ImagePlus size={13} />
+            </button>
+            <button
+              type="button"
               onClick={() => applyFormat("\n---\n", "", "")}
               title="Horizontal Divider"
               className="flex h-7 w-7 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
@@ -375,8 +434,8 @@ export default function RichEmailEditor({
                 </div>
               </div>
 
-              {/* Branded College Banner */}
-              <div className="bg-gradient-to-r from-indigo-600 to-violet-700 px-6 py-5 text-white">
+              {/* Branded College Banner (Settings brochure email only) */}
+              {brochure && <div className="bg-gradient-to-r from-indigo-600 to-violet-700 px-6 py-5 text-white">
                 <div className="flex items-center gap-2.5">
                   <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20 backdrop-blur-xs">
                     <GraduationCap size={20} className="text-white" />
@@ -386,15 +445,16 @@ export default function RichEmailEditor({
                     <p className="text-[11px] text-indigo-100">Admissions & Prospectus Counseling</p>
                   </div>
                 </div>
-              </div>
+              </div>}
 
               {/* Email Body Content */}
-              <div className="p-6 space-y-4 text-xs leading-relaxed text-slate-700 dark:text-slate-200 whitespace-pre-wrap font-sans">
+              {brochure ? <div className="p-6 space-y-4 text-xs leading-relaxed text-slate-700 dark:text-slate-200 whitespace-pre-wrap font-sans">
                 {previewText}
-              </div>
+              </div> : <div className="email-preview-body p-6 text-sm leading-relaxed text-slate-700 dark:text-slate-200 [&_a]:text-indigo-600 [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-lg [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-slate-200 [&_blockquote]:pl-3 [&_h2]:text-base [&_h2]:font-bold [&_hr]:my-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-5"
+                dangerouslySetInnerHTML={{ __html: markdownToEmailHtml(previewText) }} />}
 
               {/* Download Brochure Button Card */}
-              <div className="px-6 pb-6 pt-2">
+              {brochure && <div className="px-6 pb-6 pt-2">
                 <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-4 text-center dark:border-indigo-900/40 dark:bg-indigo-950/30">
                   <p className="text-[11px] font-semibold text-indigo-900 dark:text-indigo-200 mb-2">
                     Official College Brochure & Fee Schedule
@@ -413,7 +473,7 @@ export default function RichEmailEditor({
                   <p>© {new Date().getFullYear()} {collegeName}. All rights reserved.</p>
                   <p className="mt-0.5">Automated Prospectus Dispatch powered by VoiceDots AI</p>
                 </div>
-              </div>
+              </div>}
             </div>
           </div>
         ) : (
@@ -426,7 +486,7 @@ export default function RichEmailEditor({
               <span className="text-[11px] text-slate-400">Read-only template preview</span>
             </div>
             <pre className="w-full max-h-[320px] overflow-auto rounded-xl border border-slate-200 bg-slate-950 p-4 font-mono text-[11px] text-emerald-400 dark:border-slate-800 leading-relaxed">
-{`<!doctype html>
+{!brochure ? markdownToEmailHtml(value) : `<!doctype html>
 <html>
 <head>
   <meta charset="utf-8">
