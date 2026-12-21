@@ -59,10 +59,10 @@ export function Sidebar({ isOpen, onClose, isCollapsed }: SidebarProps) {
     { id: "conversations", icon: MessageSquare, label: "Conversations", path: "/dashboard/conversations" },
     { id: "leads", icon: Users, label: "Leads", path: "/dashboard/leads" },
     {
-      id: "knowledge", icon: BookOpen, label: "Knowledge Base", path: "/dashboard/knowledge",
+      id: "knowledge", icon: BookOpen, label: "VisualIQ", path: "/dashboard/knowledge",
       children: [
-        { id: "knowledge-documents", label: "Documents & Videos", path: "/dashboard/knowledge" },
-        { id: "knowledge-iq", label: "KnowledgeIQ", path: "/dashboard/knowledge/iq" },
+        { id: "knowledge-documents", label: "Multimodal Workspace", path: "/dashboard/knowledge" },
+        { id: "knowledge-iq", label: "Command Center", path: "/dashboard/knowledge/iq" },
       ],
     },
     {

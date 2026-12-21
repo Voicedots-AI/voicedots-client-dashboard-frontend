@@ -151,8 +151,8 @@ export default function KnowledgePage({ iq = false }: { iq?: boolean }) {
         <ChannelHero
           tone="library"
           icon={iq ? BrainCircuit : BookOpen}
-          title={iq ? "KnowledgeIQ" : "Knowledge base"}
-          description={iq ? "Self-improving knowledge intelligence: unanswered questions, outdated content, conflicting information and missing videos." : "Everything your assistant knows when it answers callers. Edit a document and save — it starts using the new version within a couple of minutes."}
+          title={iq ? "Knowledge Intelligence Command Center" : "Multimodal Workspace"}
+          description={iq ? "VisualIQ · Advanced Multimodal Intelligence. Self-improving knowledge intelligence: unanswered questions, outdated content, conflicting information and missing videos." : "VisualIQ · Advanced Multimodal Intelligence. Everything your assistant knows when it answers callers. Edit a document and save — it starts using the new version within a couple of minutes."}
           status={
             <HeroStatus ok={documents.length > 0}>
               {loading ? "Loading documents…" : documents.length ? `${documents.length} document${documents.length === 1 ? "" : "s"} · ${bytes(totalChars)}` : "No documents yet"}
