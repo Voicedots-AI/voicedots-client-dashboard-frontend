@@ -91,9 +91,9 @@ export function Sidebar({ isOpen, onClose, isCollapsed }: SidebarProps) {
   const inGroup = (item: NavItem) =>
     matchesRoute(item.path) || !!item.children?.some((child) => matchesRoute(child.path)) || (item.id === "question-papers" && location.pathname.startsWith(`${item.path}/`));
 
-  // Groups start open when you're inside them.
+  // Groups (VisualIQ, Communications) start open; the user can still collapse them.
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(navItems.filter((i) => i.children).map((i) => [i.id, inGroup(i)]))
+    Object.fromEntries(navItems.filter((i) => i.children).map((i) => [i.id, true]))
   );
 
   useEffect(() => {
