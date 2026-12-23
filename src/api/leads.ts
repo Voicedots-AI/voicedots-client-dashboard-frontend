@@ -31,6 +31,8 @@ interface GetLeadDetailsResponse {
 interface LeadsPagination {
   total: number;
   qualified: number;
+  all: number;
+  followUp: number;
   page: number;
   limit: number;
   pages: number;

@@ -263,8 +263,10 @@ export default function CallingOverviewTab({ agentId }: CallingOverviewTabProps)
   const audioStatus = audioState && audioState.id === selectedId ? audioState.state : null;
   const analysis = details?.sentiment_analysis ?? null;
   const transcript = (details?.transcription ?? []).filter((t) => t.message);
-  const sentimentValue = analysis?.sentiment || selected?.sentiment || analysis?.overall_sentiment || null;
-  const sentimentKey = (sentimentValue || "").toLowerCase();
+  // The list's value is the dashboard's one reading; the raw analysis may carry
+  // a tone for a call with too little speech to judge.
+  const sentimentValue = selected?.sentiment ?? (selected?.analysed ? "Not enough speech" : null);
+  const sentimentKey = selected?.sentiment ?? "";
   const sentimentTone = sentimentKey.includes("pos")
     ? "text-emerald-600 dark:text-emerald-400"
     : sentimentKey.includes("neg")
