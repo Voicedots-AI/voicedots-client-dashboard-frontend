@@ -128,7 +128,7 @@ export default function WhatsAppPage() {
         {previewMode ? (
           <PreviewWorkspace tab={tab} setTab={setTab} />
         ) : loading ? (
-          <div className={`${card} flex items-center gap-3 p-8 text-[#6B7A99]`}>
+          <div className={`${card} flex items-center gap-3 p-8 text-[#4C5A7A] dark:text-slate-400`}>
             <Loader2 className="animate-spin text-[#1FB867]" />
             Loading WhatsApp…
           </div>
@@ -142,12 +142,12 @@ export default function WhatsAppPage() {
           <div className={`${card} flex flex-col items-center px-6 py-12 text-center`}>
             <IconChip icon={MessageCircle} from="#1FB867" to="#14B8A6" size="h-12 w-12" />
             <h2 className="mt-4 text-lg font-semibold">Connect Meta WhatsApp to get started</h2>
-            <p className="mx-auto mt-2 max-w-lg text-sm text-[#6B7A99]">
+            <p className="mx-auto mt-2 max-w-lg text-sm text-[#4C5A7A] dark:text-slate-400">
               Share your WhatsApp Business Account ID (WABA ID), phone-number ID,
               and dashboard login email with your administrator. Access tokens
               belong in the backend’s secure configuration.
             </p>
-            <p className="mx-auto mt-3 max-w-lg text-sm text-[#6B7A99]">
+            <p className="mx-auto mt-3 max-w-lg text-sm text-[#4C5A7A] dark:text-slate-400">
               After deployment, configure the Meta webhook with verify token
               <code className="mx-1 rounded-md bg-[#E8F8EF] px-1.5 py-0.5 font-semibold text-[#118A4B]">voicedotsai</code>.
               Your templates, campaigns and inbox appear once your sender is linked.
@@ -186,7 +186,7 @@ function PreviewWorkspace({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void 
               <IconChip icon={Icon} from="#1FB867" to="#14B8A6" />
               <div>
                 <h2 className="text-[17px] font-semibold">{content[0]}</h2>
-                <p className="mt-0.5 text-[12px] text-[#6B7A99]">Feature preview</p>
+                <p className="mt-0.5 text-[12px] text-[#4C5A7A] dark:text-slate-400">Feature preview</p>
               </div>
             </div>
             <button disabled className={BTN}>
@@ -201,9 +201,9 @@ function PreviewWorkspace({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void 
             </button>
           </div>
           <div className="mt-6 rounded-2xl border border-dashed border-sky-200 bg-[#F4F9FF] p-12 text-center dark:border-slate-700 dark:bg-slate-950">
-            <Icon className="mx-auto mb-3 text-[#9AA8C2]" size={32} />
+            <Icon className="mx-auto mb-3 text-[#5F6E8C] dark:text-slate-400" size={32} />
             <h3 className="font-medium">{content[1]}</h3>
-            <p className="mx-auto mt-2 max-w-md text-sm text-[#6B7A99]">{content[2]}</p>
+            <p className="mx-auto mt-2 max-w-md text-sm text-[#4C5A7A] dark:text-slate-400">{content[2]}</p>
           </div>
         </section>
       )}
@@ -251,7 +251,7 @@ function Workspace({ account, tab, setTab }: { account: Account; tab: Tab; setTa
       {notice && (
         <div role="status" className={`${card} flex items-center justify-between gap-3 p-4 text-sm`}>
           <span>{notice}</span>
-          <button aria-label="Dismiss notification" className="rounded-md px-1.5 text-[#6B7A99] hover:text-[#0B1B3F]" onClick={() => setNotice("")}>
+          <button aria-label="Dismiss notification" className="rounded-md px-1.5 text-[#4C5A7A] dark:text-slate-400 hover:text-[#0B1B3F]" onClick={() => setNotice("")}>
             ×
           </button>
         </div>

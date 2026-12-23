@@ -87,7 +87,7 @@ export default function MediaAttachment({
         <span className="block truncate text-xs font-semibold">
           {media.filename || "Attachment"}
         </span>
-        <span className="block text-[10px] opacity-70">
+        <span className="block text-[11px] opacity-70">
           {readableSize(media.file_size)}
         </span>
       </span>

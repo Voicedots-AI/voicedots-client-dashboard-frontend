@@ -34,7 +34,7 @@ function StatusBadge({ value }: { value: string }) {
   );
 }
 function Metric({ label, value }: { label: string; value: string | number }) {
-  return <div className="rounded-xl bg-[#F4F9FF] px-2 py-2 dark:bg-slate-950"><div className="text-[15px] font-semibold tabular-nums">{value}</div><div className="text-[11px] text-[#6B7A99]">{label}</div></div>;
+  return <div className="rounded-xl bg-[#F4F9FF] px-2 py-2 dark:bg-slate-950"><div className="text-[15px] font-semibold tabular-nums">{value}</div><div className="text-[11px] text-[#4C5A7A] dark:text-slate-400">{label}</div></div>;
 }
 
 export default function CallingPage() {
@@ -154,7 +154,7 @@ export default function CallingPage() {
       {message && (
         <div role="status" className={`${CARD} flex items-start justify-between gap-3 px-4 py-3 text-sm text-[#33415F] dark:text-slate-200`}>
           <span>{message}</span>
-          <button type="button" aria-label="Dismiss message" onClick={() => setMessage('')} className="rounded-md px-1.5 text-[#6B7A99] hover:text-[#0B1B3F]">×</button>
+          <button type="button" aria-label="Dismiss message" onClick={() => setMessage('')} className="rounded-md px-1.5 text-[#4C5A7A] dark:text-slate-400 hover:text-[#0B1B3F]">×</button>
         </div>
       )}
 
@@ -186,7 +186,7 @@ export default function CallingPage() {
                 <label className="block text-[13px] font-medium text-[#33415F] dark:text-slate-300">
                   Phone number
                   <input className={INPUT} value={number} onChange={(event) => setNumber(event.target.value)} placeholder="9876543210" inputMode="tel" />
-                  <span className="mt-1 block text-xs font-normal text-[#6B7A99]">A 10-digit Indian mobile, or an international number with its country code.</span>
+                  <span className="mt-1 block text-xs font-normal text-[#4C5A7A] dark:text-slate-400">A 10-digit Indian mobile, or an international number with its country code.</span>
                 </label>
               </div>
               <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl bg-[#F4F9FF] p-3.5 text-sm ring-1 ring-sky-100 dark:bg-slate-950 dark:ring-slate-700">
@@ -211,7 +211,7 @@ export default function CallingPage() {
                   <div key={row.label} className="flex items-center gap-3 rounded-xl bg-[#F4F9FF] p-3 dark:bg-slate-950">
                     <IconChip icon={row.icon} from={row.from} to={row.to} size="h-9 w-9" iconSize="h-4 w-4" />
                     <div>
-                      <dt className="text-[12px] text-[#6B7A99]">{row.label}</dt>
+                      <dt className="text-[12px] text-[#4C5A7A] dark:text-slate-400">{row.label}</dt>
                       <dd className="text-[15px] font-semibold tabular-nums">{row.value}</dd>
                     </div>
                   </div>
@@ -243,10 +243,10 @@ export default function CallingPage() {
                         <StatusBadge value={campaign.status} />
                       </div>
                       <h3 className="mt-4 truncate text-[18px] font-semibold">{campaign.name}</h3>
-                      <div className="mt-1 flex items-center gap-1.5 text-[12px] text-[#6B7A99]"><CalendarDays size={14} />Last activity {formatDate(campaign.latest)}</div>
+                      <div className="mt-1 flex items-center gap-1.5 text-[12px] text-[#4C5A7A] dark:text-slate-400"><CalendarDays size={14} />Last activity {formatDate(campaign.latest)}</div>
                       <div className="mt-5 flex items-end justify-between">
                         <span className="text-[30px] font-semibold leading-none tabular-nums">{pct}%</span>
-                        <span className="text-[12px] text-[#6B7A99]">{campaign.completed.toLocaleString()} of {campaign.total.toLocaleString()} reached</span>
+                        <span className="text-[12px] text-[#4C5A7A] dark:text-slate-400">{campaign.completed.toLocaleString()} of {campaign.total.toLocaleString()} reached</span>
                       </div>
                       <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#E6EDF8] dark:bg-slate-800">
                         <div className="h-full rounded-full bg-gradient-to-r from-[#137EFD] to-[#7732FD]" style={{ width: `${pct}%` }} />
@@ -282,7 +282,7 @@ function EmptyState({ icon: Icon, title, text, children }: { icon: LucideIcon; t
     <div className={`${CARD} flex flex-col items-center px-6 py-12 text-center`}>
       <IconChip icon={Icon} from="#137EFD" to="#7732FD" size="h-12 w-12" />
       <p className="mt-4 text-[15px] font-semibold">{title}</p>
-      <p className="mt-1 max-w-sm text-[13px] text-[#6B7A99]">{text}</p>
+      <p className="mt-1 max-w-sm text-[13px] text-[#4C5A7A] dark:text-slate-400">{text}</p>
       {children && <div className="mt-5">{children}</div>}
     </div>
   );
@@ -332,10 +332,10 @@ function CreateCampaign(p: CreateProps) {
           Contact sheet (.csv or .xlsx)
           <span className={`${INPUT} flex cursor-pointer items-center gap-2 focus-within:ring-2 focus-within:ring-[#137EFD]`}>
             <Upload size={16} className="shrink-0 text-[#137EFD]" />
-            <span className="truncate text-[#6B7A99]">{p.file ? p.file.name : 'Choose a file'}</span>
+            <span className="truncate text-[#4C5A7A] dark:text-slate-400">{p.file ? p.file.name : 'Choose a file'}</span>
             <input type="file" accept=".csv,.xlsx" className="sr-only" onChange={(e) => { setAudience([]); p.setBatchConsent(false); p.setFile(e.target.files?.[0] || null); }} />
           </span>
-          <span className="mt-1 block text-xs font-normal text-[#6B7A99]">Name and Phone are required. Use the Excel template for the expected columns.</span>
+          <span className="mt-1 block text-xs font-normal text-[#4C5A7A] dark:text-slate-400">Name and Phone are required. Use the Excel template for the expected columns.</span>
         </label>
       </div>
       <div className="mt-4 space-y-3">
@@ -372,7 +372,7 @@ function CreateCampaign(p: CreateProps) {
             <IconChip icon={CheckCircle2} from="#1FB867" to="#6FE0A0" size="h-10 w-10" />
             <div>
               <strong className="text-[15px]">{p.uploadResult.accepted} contacts ready to call</strong>
-              <div className="text-[13px] text-[#6B7A99]">{p.uploadResult.rejected_count} rejected, daily limit {p.uploadResult.daily_limit}</div>
+              <div className="text-[13px] text-[#4C5A7A] dark:text-slate-400">{p.uploadResult.rejected_count} rejected, daily limit {p.uploadResult.daily_limit}</div>
             </div>
           </div>
           <button onClick={() => p.startBatch(p.uploadResult!.id)} disabled={p.busy} className={`${BTN} bg-[#1FB867] shadow-[0_6px_16px_rgba(31,184,103,0.3)] hover:bg-[#18A35A]`}>
@@ -421,7 +421,7 @@ function CampaignDetails(p: DetailProps) {
                 <h2 className="truncate text-[20px] font-semibold">{p.activeCampaign?.name || p.selectedCampaign}</h2>
                 <StatusBadge value={p.activeCampaign?.status || 'draft'} />
               </div>
-              <p className="text-[13px] text-[#6B7A99]">{runs.length} {runs.length === 1 ? 'run' : 'runs'}, {p.activeCampaign?.total.toLocaleString() || 0} contacts</p>
+              <p className="text-[13px] text-[#4C5A7A] dark:text-slate-400">{runs.length} {runs.length === 1 ? 'run' : 'runs'}, {p.activeCampaign?.total.toLocaleString() || 0} contacts</p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -447,11 +447,11 @@ function CampaignDetails(p: DetailProps) {
               className={`${CARD} p-4 text-left transition focus-visible:outline-2 focus-visible:outline-[#137EFD] ${active ? 'ring-2 ring-[#137EFD]' : 'hover:ring-[#137EFD]/40'}`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-[12px] font-semibold text-[#6B7A99]">Run {runs.length - index}</span>
+                <span className="text-[12px] font-semibold text-[#4C5A7A] dark:text-slate-400">Run {runs.length - index}</span>
                 <StatusBadge value={batch.status} />
               </div>
               <div className="mt-3 truncate font-semibold" title={batch.filename}>{batch.filename}</div>
-              <div className="mt-2 flex items-center justify-between text-[12px] text-[#6B7A99]">
+              <div className="mt-2 flex items-center justify-between text-[12px] text-[#4C5A7A] dark:text-slate-400">
                 <span className="flex items-center gap-1.5"><Users size={14} />{batch.total_contacts.toLocaleString()} contacts</span>
                 <span>{formatDate(batch.created_at)}</span>
               </div>
@@ -518,7 +518,7 @@ function RunDetails(p: DetailProps & { details: BatchDetails }) {
               <h2 className="truncate text-[17px] font-semibold">{d.filename}</h2>
               <StatusBadge value={d.status} />
             </div>
-            <p className="mt-1 text-[13px] text-[#6B7A99]">{d.agent_name}, {d.total_contacts.toLocaleString()} contacts</p>
+            <p className="mt-1 text-[13px] text-[#4C5A7A] dark:text-slate-400">{d.agent_name}, {d.total_contacts.toLocaleString()} contacts</p>
           </div>
           <div className="flex gap-2">
             <button onClick={p.exportReport} disabled={p.busy || !d.report_ready} className={BTN_SECONDARY}>
@@ -538,7 +538,7 @@ function RunDetails(p: DetailProps & { details: BatchDetails }) {
         </div>
         <div className="mt-5 flex items-end justify-between gap-3">
           <span className="text-[28px] font-semibold leading-none tabular-nums">{d.progress_percent}%</span>
-          <span className="text-[12px] text-[#6B7A99]">{d.completed_contacts.toLocaleString()} of {d.total_contacts.toLocaleString()} processed</span>
+          <span className="text-[12px] text-[#4C5A7A] dark:text-slate-400">{d.completed_contacts.toLocaleString()} of {d.total_contacts.toLocaleString()} processed</span>
         </div>
         <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-[#E6EDF8] dark:bg-slate-800">
           <div className="h-full rounded-full bg-gradient-to-r from-[#137EFD] to-[#7732FD] transition-[width] duration-500" style={{ width: `${d.progress_percent}%` }} />
@@ -570,7 +570,7 @@ function RunDetails(p: DetailProps & { details: BatchDetails }) {
       </div>
       <div className="overflow-auto">
         <table className="w-full min-w-[860px] text-left text-[13px]">
-          <thead className="text-[12px] text-[#6B7A99]">
+          <thead className="text-[12px] text-[#4C5A7A] dark:text-slate-400">
             <tr className="border-b border-[#E6EDF8] dark:border-slate-800">
               <th className="px-5 py-3 font-medium">#</th>
               <th className="px-3 py-3 font-medium">Contact</th>
@@ -583,22 +583,22 @@ function RunDetails(p: DetailProps & { details: BatchDetails }) {
           <tbody className="divide-y divide-[#EEF3FB] dark:divide-slate-800">
             {d.contacts.map((c) => (
               <tr key={c.row_number} className="transition-colors hover:bg-[#F7FAFF] dark:hover:bg-slate-800/50">
-                <td className="px-5 py-3 tabular-nums text-[#9AA8C2]">{c.row_number}</td>
+                <td className="px-5 py-3 tabular-nums text-[#5F6E8C] dark:text-slate-400">{c.row_number}</td>
                 <td className="px-3 py-3 font-semibold">{c.contact_name}</td>
                 <td className="px-3 py-3 tabular-nums text-[#55648A] dark:text-slate-300">{c.destination}</td>
                 <td className="px-3 py-3"><StatusBadge value={c.call_status || c.status} /></td>
                 <td className="px-3 py-3 font-medium">{c.outcome || '—'}</td>
                 <td className="px-3 py-3">
-                  {c.conversation_id ? <a className="font-semibold text-[#137EFD] hover:underline" href={`/dashboard/conversations/${c.conversation_id}`}>View transcript</a> : <span className="text-[#9AA8C2]">—</span>}
+                  {c.conversation_id ? <a className="font-semibold text-[#137EFD] hover:underline" href={`/dashboard/conversations/${c.conversation_id}`}>View transcript</a> : <span className="text-[#5F6E8C] dark:text-slate-400">—</span>}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
-        {!d.contacts.length && <div className="p-10 text-center text-[13px] text-[#6B7A99]">No contacts match these filters. Clear a filter to see more.</div>}
+        {!d.contacts.length && <div className="p-10 text-center text-[13px] text-[#4C5A7A] dark:text-slate-400">No contacts match these filters. Clear a filter to see more.</div>}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E6EDF8] px-5 py-4 text-[13px] dark:border-slate-800">
-        <span className="text-[#6B7A99]">{d.filtered_total.toLocaleString()} matching {d.filtered_total === 1 ? 'contact' : 'contacts'}</span>
+        <span className="text-[#4C5A7A] dark:text-slate-400">{d.filtered_total.toLocaleString()} matching {d.filtered_total === 1 ? 'contact' : 'contacts'}</span>
         <div className="flex items-center gap-2">
           <button disabled={p.page === 1} onClick={() => p.setPage((v) => Math.max(1, v - 1))} className={BTN_SECONDARY}>Previous</button>
           <span className="tabular-nums text-[#55648A]">Page {p.page} of {Math.max(1, Math.ceil(d.filtered_total / d.limit))}</span>

@@ -14,7 +14,7 @@ export function Badge({ value }: { value: string }) {
   );
   return (
     <span
-      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${good ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" : bad ? "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300" : "bg-[#EEF3FB] text-[#6B7A99] dark:bg-slate-800 dark:text-slate-300"}`}
+      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${good ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" : bad ? "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300" : "bg-[#EEF3FB] text-[#4C5A7A] dark:bg-slate-800 dark:text-slate-300"}`}
     >
       {statusLabel(value)}
     </span>
@@ -47,7 +47,7 @@ export function Pager({
 }) {
   return (
     <div className="flex items-center justify-between gap-3 border-t border-sky-100 p-4 text-sm dark:border-slate-800">
-      <span className="text-[#6B7A99]">
+      <span className="text-[#4C5A7A] dark:text-slate-400">
         {total
           ? `${offset + 1}–${Math.min(offset + size, total)} of ${total}`
           : "No results"}

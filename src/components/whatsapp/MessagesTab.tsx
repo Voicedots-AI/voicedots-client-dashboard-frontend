@@ -139,7 +139,7 @@ export default function Messages({
               </span>
             </div>
             <label className="flex items-center gap-2 rounded-xl bg-[#EAF3FF] px-3 py-2.5 dark:bg-slate-950">
-              <Search size={15} className="shrink-0 text-[#9AA8C2]" />
+              <Search size={15} className="shrink-0 text-[#5F6E8C] dark:text-slate-400" />
               <input
                 aria-label="Search conversations"
                 className="min-w-0 w-full bg-transparent text-sm outline-none"
@@ -158,12 +158,12 @@ export default function Messages({
           </div>
           <div className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2 pb-2">
             {loading && (
-              <p className="p-4 text-sm text-[#6B7A99]">
+              <p className="p-4 text-sm text-[#4C5A7A] dark:text-slate-400">
                 Loading conversations…
               </p>
             )}
             {!loading && !threads.total && (
-              <p className="p-5 text-center text-sm text-[#6B7A99]">
+              <p className="p-5 text-center text-sm text-[#4C5A7A] dark:text-slate-400">
                 {search
                   ? "No matching conversations."
                   : "Your messages and replies will appear here."}
@@ -187,20 +187,20 @@ export default function Messages({
                       <span className="truncate text-sm font-semibold">
                         {t.contact_name || t.destination}
                       </span>
-                      <time className="shrink-0 text-[10px] text-[#6B7A99]">
+                      <time className="shrink-0 text-[11px] text-[#4C5A7A] dark:text-slate-400">
                         {new Date(t.last_at).toLocaleDateString(undefined, {
                           month: "short",
                           day: "numeric",
                         })}
                       </time>
                     </div>
-                    <p className="mt-0.5 text-[11px] text-[#6B7A99]">
+                    <p className="mt-0.5 text-[11px] text-[#4C5A7A] dark:text-slate-400">
                       {t.destination}
                     </p>
                   </div>
                 </div>
                 <div className="mt-3 flex items-center gap-2">
-                  <p className="min-w-0 flex-1 truncate text-xs text-[#6B7A99]">
+                  <p className="min-w-0 flex-1 truncate text-xs text-[#4C5A7A] dark:text-slate-400">
                     {t.direction === "outbound" ? "You: " : ""}
                     {t.body}
                   </p>
@@ -229,7 +229,7 @@ export default function Messages({
             deleted={dropThread}
           />
         ) : (
-          <div className="hidden items-center justify-center p-10 text-center text-[#9AA8C2] lg:flex">
+          <div className="hidden items-center justify-center p-10 text-center text-[#5F6E8C] dark:text-slate-400 lg:flex">
             <div>
               <MessageCircle
                 size={38}
@@ -313,7 +313,7 @@ function Conversation({
               <h3 className="truncate text-sm font-semibold">
                 {thread.contact_name || thread.destination}
               </h3>
-              <p className="mt-1 text-xs text-[#6B7A99]">
+              <p className="mt-1 text-xs text-[#4C5A7A] dark:text-slate-400">
                 {thread.destination}
               </p>
             </div>
@@ -326,7 +326,7 @@ function Conversation({
               type="button"
               aria-label={`Delete chat with ${thread.contact_name || thread.destination}`}
               disabled={removing}
-              className="rounded-full p-2 text-[#9AA8C2] hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40 dark:hover:bg-rose-950/40"
+              className="rounded-full p-2 text-[#5F6E8C] dark:text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40 dark:hover:bg-rose-950/40"
               onClick={async () => {
                 if (
                   !window.confirm(
@@ -367,7 +367,7 @@ function Conversation({
             <Pager offset={offset} total={messages.total} change={setOffset} />
           )}{" "}
           {!ordered.length && !error && (
-            <p className="text-center text-sm text-[#9AA8C2]">
+            <p className="text-center text-sm text-[#5F6E8C] dark:text-slate-400">
               Loading messages…
             </p>
           )}
@@ -384,7 +384,7 @@ function Conversation({
                   new Date(previous.created_at).toDateString() !==
                     new Date(m.created_at).toDateString()) && (
                   <div className="mb-5 text-center">
-                    <span className="rounded-full bg-white px-3 py-1.5 text-[10px] text-[#6B7A99] dark:bg-slate-800">
+                    <span className="rounded-full bg-white px-3 py-1.5 text-[11px] text-[#4C5A7A] dark:text-slate-400 dark:bg-slate-800">
                       {day}
                     </span>
                   </div>
@@ -411,7 +411,7 @@ function Conversation({
                       </p>
                     )}
                   <div
-                    className={`mt-3 flex flex-wrap items-center justify-end gap-2 text-[10px] ${m.direction === "outbound" ? "text-indigo-100" : "text-[#9AA8C2]"}`}
+                    className={`mt-3 flex flex-wrap items-center justify-end gap-2 text-[11px] ${m.direction === "outbound" ? "text-indigo-100" : "text-[#5F6E8C] dark:text-slate-400"}`}
                   >
                     <button
                       type="button"
@@ -497,7 +497,7 @@ function Conversation({
                 sent={() => setOffset(0)}
               />
               {windowLeft(messages.window_closes_at) && (
-                <p className="text-[11px] text-[#6B7A99]">
+                <p className="text-[11px] text-[#4C5A7A] dark:text-slate-400">
                   {windowLeft(messages.window_closes_at)} · Enter sends,
                   Shift+Enter adds a line
                 </p>
@@ -514,7 +514,7 @@ function Conversation({
                 <span className="block text-xs font-semibold text-[#137EFD] dark:text-[#5AB8FF]">
                   Use an approved template
                 </span>
-                <span className="mt-1 block text-xs text-[#6B7A99]">
+                <span className="mt-1 block text-xs text-[#4C5A7A] dark:text-slate-400">
                   {messages.window_open
                     ? "Send a personalized follow-up to this recipient"
                     : "The 24-hour reply window is closed, so only an approved template can reach this recipient"}
@@ -525,7 +525,7 @@ function Conversation({
               </span>
             </button>
           ) : (
-            <p className="text-xs text-[#6B7A99]">
+            <p className="text-xs text-[#4C5A7A] dark:text-slate-400">
               Open Inbox to send a template follow-up.
             </p>
           )}
@@ -537,43 +537,43 @@ function Conversation({
           <h3 className="break-words font-semibold">
             {thread.contact_name || "WhatsApp contact"}
           </h3>
-          <span className="inline-flex rounded-full bg-[#EAF3FF] px-3 py-1 text-[10px] font-medium text-[#137EFD] dark:bg-indigo-950 dark:text-[#5AB8FF]">
+          <span className="inline-flex rounded-full bg-[#EAF3FF] px-3 py-1 text-[11px] font-medium text-[#137EFD] dark:bg-indigo-950 dark:text-[#5AB8FF]">
             Recipient profile
           </span>
         </div>
         <div className="mt-5 space-y-5 rounded-2xl bg-[#EAF3FF] p-4 dark:bg-slate-950">
-          <h4 className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider text-[#6B7A99]">
+          <h4 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#4C5A7A] dark:text-slate-400">
             <UserRound size={13} />
             Contact details
           </h4>
           <dl className="space-y-4 text-xs">
             <div>
-              <dt className="text-[#9AA8C2]">WhatsApp number</dt>
+              <dt className="text-[#5F6E8C] dark:text-slate-400">WhatsApp number</dt>
               <dd className="mt-1 break-all font-medium">
                 {thread.destination}
               </dd>
             </div>
             <div>
-              <dt className="text-[#9AA8C2]">
+              <dt className="text-[#5F6E8C] dark:text-slate-400">
                 Messages{campaignId ? " in campaign" : ""}
               </dt>
               <dd className="mt-1 font-medium">{thread.message_count}</dd>
             </div>
             <div>
-              <dt className="text-[#9AA8C2]">Latest activity</dt>
+              <dt className="text-[#5F6E8C] dark:text-slate-400">Latest activity</dt>
               <dd className="mt-1">
                 {new Date(thread.last_at).toLocaleString()}
               </dd>
             </div>
             <div>
-              <dt className="mb-2 text-[#9AA8C2]">Latest message status</dt>
+              <dt className="mb-2 text-[#5F6E8C] dark:text-slate-400">Latest message status</dt>
               <dd>
                 <Badge value={thread.status} />
               </dd>
             </div>
           </dl>
         </div>
-        <p className="mt-5 text-[11px] leading-relaxed text-[#9AA8C2]">
+        <p className="mt-5 text-[11px] leading-relaxed text-[#5F6E8C] dark:text-slate-400">
           Details reflect this sender’s message history. Delivery and read
           receipts update when reported by WhatsApp.
         </p>

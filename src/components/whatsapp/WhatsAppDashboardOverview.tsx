@@ -277,7 +277,7 @@ export default function WhatsAppDashboardOverview({
     <div className="space-y-6">
       {/* Freshness + refresh */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="inline-flex items-center gap-2 text-[13px] text-[#6B7A99]">
+        <span className="inline-flex items-center gap-2 text-[13px] text-[#4C5A7A] dark:text-slate-400">
           {analytics ? (
             <>
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#1FB867] motion-reduce:animate-none" />
@@ -294,7 +294,7 @@ export default function WhatsAppDashboardOverview({
           title="Refresh"
           aria-label="Refresh WhatsApp data"
           onClick={() => loadRealData()}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#6B7A99] shadow-sm ring-1 ring-sky-100 hover:text-[#0B1B3F] dark:bg-slate-900 dark:ring-slate-800"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#4C5A7A] dark:text-slate-400 shadow-sm ring-1 ring-sky-100 hover:text-[#0B1B3F] dark:bg-slate-900 dark:ring-slate-800"
         >
           <RefreshCw size={14} className={refreshing ? "animate-spin motion-reduce:animate-none" : ""} />
         </button>
@@ -328,7 +328,7 @@ export default function WhatsAppDashboardOverview({
                 <button
                   type="button"
                   aria-label={action.title}
-                  className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F4F9FF] text-[#9AA8C2] transition-colors group-hover:bg-[#EAF3FF] group-hover:text-[#137EFD] dark:bg-slate-800 dark:text-[#9AA8C2] dark:group-hover:bg-slate-700 dark:group-hover:text-[#137EFD]"
+                  className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F4F9FF] text-[#5F6E8C] transition-colors group-hover:bg-[#EAF3FF] group-hover:text-[#137EFD] dark:bg-slate-800 dark:text-slate-400 dark:group-hover:bg-slate-700 dark:group-hover:text-[#137EFD]"
                 >
                   <ArrowRight size={14} />
                 </button>
@@ -338,7 +338,7 @@ export default function WhatsAppDashboardOverview({
                 <h3 className="text-sm font-bold text-[#0B1B3F] dark:text-white">
                   {action.title}
                 </h3>
-                <p className="mt-1 text-xs text-[#6B7A99] dark:text-[#9AA8C2] leading-relaxed">
+                <p className="mt-1 text-xs text-[#4C5A7A] dark:text-slate-400 leading-relaxed">
                   {action.description}
                 </p>
               </div>
@@ -371,13 +371,13 @@ export default function WhatsAppDashboardOverview({
 
           <div className="mt-4 overflow-x-auto">
             {loading ? (
-              <div className="flex items-center justify-center py-10 text-xs text-[#9AA8C2]">
+              <div className="flex items-center justify-center py-10 text-xs text-[#5F6E8C] dark:text-slate-400">
                 <Loader2 size={16} className="animate-spin mr-2 text-[#137EFD]" />
                 Loading campaigns…
               </div>
             ) : campaigns.length === 0 ? (
               <div className="py-10 text-center">
-                <p className="text-xs text-[#6B7A99] dark:text-[#9AA8C2]">
+                <p className="text-xs text-[#4C5A7A] dark:text-slate-400">
                   No campaigns launched yet.
                 </p>
                 <button
@@ -394,7 +394,7 @@ export default function WhatsAppDashboardOverview({
             ) : (
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#E6EDF8] text-[11px] font-semibold text-[#9AA8C2] dark:border-slate-800 dark:text-[#6B7A99]">
+                  <tr className="border-b border-[#E6EDF8] text-[11px] font-semibold text-[#5F6E8C] dark:border-slate-800 dark:text-slate-400">
                     <th className="pb-3 font-medium">#</th>
                     <th className="pb-3 font-medium">Campaign Name</th>
                     <th className="pb-3 font-medium">Audience</th>
@@ -410,26 +410,26 @@ export default function WhatsAppDashboardOverview({
                       onClick={() => onNavigateTab?.("campaigns")}
                       className="cursor-pointer hover:bg-[#F4F9FF] dark:hover:bg-slate-800/50 transition-colors"
                     >
-                      <td className="py-3 font-medium text-[#6B7A99] dark:text-[#9AA8C2]">
+                      <td className="py-3 font-medium text-[#4C5A7A] dark:text-slate-400">
                         {index + 1}.
                       </td>
                       <td className="py-3 font-semibold text-[#0B1B3F] dark:text-white whitespace-nowrap">
                         {camp.name}
                       </td>
-                      <td className="py-3 text-[#6B7A99] dark:text-[#9AA8C2] whitespace-nowrap">
+                      <td className="py-3 text-[#4C5A7A] dark:text-slate-400 whitespace-nowrap">
                         {camp.template_name || (camp.total_contacts ? `${camp.total_contacts} Contacts` : "All Contacts")}
                       </td>
                       <td className="py-3 whitespace-nowrap">
                         {getStatusBadge(camp.status)}
                       </td>
-                      <td className="py-3 text-[#9AA8C2] dark:text-[#6B7A99] whitespace-nowrap">
+                      <td className="py-3 text-[#5F6E8C] dark:text-slate-400 whitespace-nowrap">
                         {formatDate(camp.created_at)}
                       </td>
                       <td className="py-3 text-right">
                         <button
                           type="button"
                           aria-label="Actions"
-                          className="p-1 text-[#9AA8C2] hover:text-[#6B7A99] dark:hover:text-slate-200 rounded"
+                          className="p-1 text-[#5F6E8C] dark:text-slate-400 hover:text-[#6B7A99] dark:hover:text-slate-200 rounded"
                         >
                           <MoreVertical size={14} />
                         </button>
@@ -464,13 +464,13 @@ export default function WhatsAppDashboardOverview({
 
           <div className="mt-4 overflow-x-auto">
             {loading ? (
-              <div className="flex items-center justify-center py-10 text-xs text-[#9AA8C2]">
+              <div className="flex items-center justify-center py-10 text-xs text-[#5F6E8C] dark:text-slate-400">
                 <Loader2 size={16} className="animate-spin mr-2 text-[#137EFD]" />
                 Loading conversations…
               </div>
             ) : threads.length === 0 ? (
               <div className="py-10 text-center">
-                <p className="text-xs text-[#6B7A99] dark:text-[#9AA8C2]">
+                <p className="text-xs text-[#4C5A7A] dark:text-slate-400">
                   No conversations yet. Messages and student replies will appear here.
                 </p>
                 <button
@@ -484,7 +484,7 @@ export default function WhatsAppDashboardOverview({
             ) : (
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#E6EDF8] text-[11px] font-semibold text-[#9AA8C2] dark:border-slate-800 dark:text-[#6B7A99]">
+                  <tr className="border-b border-[#E6EDF8] text-[11px] font-semibold text-[#5F6E8C] dark:border-slate-800 dark:text-slate-400">
                     <th className="pb-3 font-medium">Contact</th>
                     <th className="pb-3 font-medium">Last Message</th>
                     <th className="pb-3 font-medium">Time</th>
@@ -506,7 +506,7 @@ export default function WhatsAppDashboardOverview({
                         <td className="py-3 whitespace-nowrap">
                           <div className="flex items-center gap-2.5">
                             <span
-                              className={`flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-bold text-white ${avatarColor}`}
+                              className={`flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-bold text-white ${avatarColor}`}
                             >
                               {avatarInitials}
                             </span>
@@ -515,13 +515,13 @@ export default function WhatsAppDashboardOverview({
                             </span>
                           </div>
                         </td>
-                        <td className="py-3 max-w-[180px] truncate text-[#6B7A99] dark:text-[#9AA8C2]">
+                        <td className="py-3 max-w-[180px] truncate text-[#4C5A7A] dark:text-slate-400">
                           {conv.direction === "outbound" && (
-                            <span className="text-[#9AA8C2] font-medium">You: </span>
+                            <span className="text-[#5F6E8C] dark:text-slate-400 font-medium">You: </span>
                           )}
                           {conv.body || "No message preview"}
                         </td>
-                        <td className="py-3 text-[#9AA8C2] dark:text-[#6B7A99] whitespace-nowrap">
+                        <td className="py-3 text-[#5F6E8C] dark:text-slate-400 whitespace-nowrap">
                           {formatTimestamp(conv.last_at)}
                         </td>
                         <td className="py-3 text-right whitespace-nowrap">

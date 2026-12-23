@@ -54,7 +54,7 @@ import { Field, Badge, Pager, TemplateSelect } from "./WhatsAppUi";
 import Messages from "./MessagesTab";
 import CampaignAudienceSelector, { type SelectedContact } from "@/components/campaigns/CampaignAudienceSelector";
 
-const label = "text-[10px] font-medium uppercase tracking-wider text-[#6B7A99]";
+const label = "text-[11px] font-medium uppercase tracking-wider text-[#4C5A7A] dark:text-slate-400";
 /** A datetime-local value in the viewer's own time zone. toISOString() is UTC,
  *  which let IST users pick a time up to 5½ hours in the past (sent at once). */
 const localInputValue = (date: Date) =>
@@ -321,7 +321,7 @@ export default function Campaigns({
             <h2 className="text-xl font-semibold tracking-tight">
               WhatsApp Campaigns
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-[#6B7A99]">
+            <p className="mt-1 text-xs leading-relaxed text-[#4C5A7A] dark:text-slate-400">
               Send personalized template messages to your applicants and
               students.
             </p>
@@ -346,7 +346,7 @@ export default function Campaigns({
                 <h3 className="text-lg font-bold tracking-tight text-[#0B1B3F] dark:text-slate-100">
                   New WhatsApp Campaign
                 </h3>
-                <p className="text-xs text-[#6B7A99]">
+                <p className="text-xs text-[#4C5A7A] dark:text-slate-400">
                   Target Leads, registered college students by branch/class, or upload an Excel sheet.
                 </p>
               </div>
@@ -398,7 +398,7 @@ export default function Campaigns({
 
               {/* WHOM TO SEND (AUDIENCE TARGET) */}
               <div className="space-y-3">
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#6B7A99]">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#4C5A7A] dark:text-slate-400">
                   WHOM TO SEND (AUDIENCE TARGET)
                 </label>
 
@@ -450,7 +450,7 @@ export default function Campaigns({
 
                 {/* MANUAL NUMBERS ACCORDION */}
                 <details className="rounded-xl border border-sky-100 p-3 text-xs dark:border-slate-800">
-                  <summary className="cursor-pointer font-medium text-[#6B7A99] hover:text-[#137EFD] dark:text-[#9AA8C2]">
+                  <summary className="cursor-pointer font-medium text-[#4C5A7A] hover:text-[#137EFD] dark:text-slate-400">
                     ▸ Or type/paste raw phone numbers manually
                   </summary>
                   <div className="mt-3 space-y-2">
@@ -461,7 +461,7 @@ export default function Campaigns({
                       placeholder="+919876543210, +919812345678 (comma or line separated)"
                       className="w-full rounded-xl border border-sky-100 bg-white p-3 font-mono text-xs outline-none focus:border-[#137EFD] dark:border-slate-800 dark:bg-slate-900"
                     />
-                    <p className="text-[10px] text-[#9AA8C2]">
+                    <p className="text-[11px] text-[#5F6E8C] dark:text-slate-400">
                       Include country code (+91 for India) for all phone numbers.
                     </p>
                   </div>
@@ -499,7 +499,7 @@ export default function Campaigns({
 
                 {scheduleMode === "timer" && (
                   <div className="max-w-md space-y-1.5 pt-2">
-                    <label className="block text-[11px] font-medium text-[#6B7A99]">
+                    <label className="block text-[11px] font-medium text-[#4C5A7A] dark:text-slate-400">
                       Select campaign run date & time:
                     </label>
                     <input
@@ -510,7 +510,7 @@ export default function Campaigns({
                       onChange={(e) => setScheduledTime(e.target.value)}
                       className="w-full rounded-xl border border-sky-100 bg-white p-2.5 text-xs outline-none focus:border-[#137EFD] dark:border-slate-700 dark:bg-slate-900"
                     />
-                    <p className="text-[10px] text-[#9AA8C2]">
+                    <p className="text-[11px] text-[#5F6E8C] dark:text-slate-400">
                       The campaign will be queued and sent out automatically at this scheduled time.
                     </p>
                   </div>
@@ -541,7 +541,7 @@ export default function Campaigns({
                   {stagedContacts.length > 0 && ` (${stagedContacts.length} recipients)`}
                 </button>
 
-                <p className="text-[11px] text-[#9AA8C2]">
+                <p className="text-[11px] text-[#5F6E8C] dark:text-slate-400">
                   {needsMapping && "This template has variables, so you'll map them next, then preview and launch. "}
                   Messages use your connected WhatsApp Business sender. Meta delivery limits apply.
                 </p>
@@ -566,7 +566,7 @@ export default function Campaigns({
             <h2 className="text-xl font-semibold tracking-tight">
               Recent campaigns & delivery analytics
             </h2>
-            <p className="mt-1 text-xs text-[#6B7A99]">
+            <p className="mt-1 text-xs text-[#4C5A7A] dark:text-slate-400">
               Provider-reported delivery and read receipts across your
               campaigns.
             </p>
@@ -586,7 +586,7 @@ export default function Campaigns({
                   setOffset(0);
                 }}
                 aria-pressed={filter === key}
-                className={`rounded-full px-3 py-1.5 text-xs ${filter === key ? "bg-white font-semibold text-[#137EFD] shadow-sm dark:bg-[#137EFD] dark:text-white" : "text-[#6B7A99]"}`}
+                className={`rounded-full px-3 py-1.5 text-xs ${filter === key ? "bg-white font-semibold text-[#137EFD] shadow-sm dark:bg-[#137EFD] dark:text-white" : "text-[#4C5A7A]"}`}
               >
                 {title}
               </button>
@@ -650,7 +650,7 @@ export default function Campaigns({
                   ].map((h) => (
                     <th
                       key={h}
-                      className="px-4 py-4 text-[10px] font-medium uppercase tracking-wider text-[#6B7A99]"
+                      className="px-4 py-4 text-[11px] font-medium uppercase tracking-wider text-[#4C5A7A] dark:text-slate-400"
                     >
                       {h}
                     </th>
@@ -699,7 +699,7 @@ export default function Campaigns({
                       <div className="space-y-1">
                         <Badge value={c.status} />
                         {c.scheduled_for && (
-                          <div className="flex items-center gap-1 text-[10px] text-[#137EFD] dark:text-[#5AB8FF]">
+                          <div className="flex items-center gap-1 text-[11px] text-[#137EFD] dark:text-[#5AB8FF]">
                             <Clock size={11} />
                             <span>{new Date(c.scheduled_for).toLocaleDateString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
                           </div>
@@ -743,7 +743,7 @@ export default function Campaigns({
                     ? "Your first campaign starts here"
                     : "No campaigns in this view"}
                 </p>
-                <p className="mt-2 text-sm text-[#6B7A99]">
+                <p className="mt-2 text-sm text-[#4C5A7A] dark:text-slate-400">
                   Create a draft to add recipients, map your template, and
                   preview messages.
                 </p>
@@ -757,7 +757,7 @@ export default function Campaigns({
             change={setOffset}
           />
         </div>
-        <p className="text-[11px] text-[#9AA8C2]">
+        <p className="text-[11px] text-[#5F6E8C] dark:text-slate-400">
           Delivery rate = delivered ÷ sent. Read rate = read ÷ delivered.
           Accepted messages are awaiting a sent receipt; read receipts may be
           unavailable.
@@ -777,7 +777,7 @@ function Metric({
     <div>
       <div className="mb-1.5 flex justify-between gap-2 text-xs">
         <span>{count}</span>
-        <span className="text-[10px] text-[#9AA8C2]">{rate(percentage)}</span>
+        <span className="text-[11px] text-[#5F6E8C] dark:text-slate-400">{rate(percentage)}</span>
       </div>
       <div className="h-1 overflow-hidden rounded-full bg-[#EAF3FF] dark:bg-slate-800">
         <div
@@ -908,7 +908,7 @@ function CampaignEditor({
   ];
   if (!campaign)
     return (
-      <section className={`${card} p-8 text-sm text-[#6B7A99]`}>
+      <section className={`${card} p-8 text-sm text-[#4C5A7A] dark:text-slate-400`}>
         Loading campaign…
       </section>
     );
@@ -951,14 +951,14 @@ function CampaignEditor({
             aria-current={step === i ? "step" : undefined}
           >
             <span
-              className={`flex h-8 w-8 items-center justify-center rounded-full text-xs ${i < step ? "bg-[#EAF3FF] text-[#137EFD] dark:bg-indigo-950 dark:text-[#5AB8FF]" : i === step ? "bg-[#137EFD] text-white shadow-md" : "bg-[#EAF3FF] text-[#9AA8C2] dark:bg-slate-800"}`}
+              className={`flex h-8 w-8 items-center justify-center rounded-full text-xs ${i < step ? "bg-[#EAF3FF] text-[#137EFD] dark:bg-indigo-950 dark:text-[#5AB8FF]" : i === step ? "bg-[#137EFD] text-white shadow-md" : "bg-[#EAF3FF] text-[#5F6E8C] dark:bg-slate-800"}`}
             >
               {i < step ? <Check size={14} /> : i + 1}
             </span>
             <span>
               <span className="block text-xs font-medium">{s.name}</span>
               <span
-                className={`text-[9px] uppercase tracking-wider ${i === step ? "text-[#137EFD] dark:text-[#5AB8FF]" : "text-[#9AA8C2]"}`}
+                className={`text-[9px] uppercase tracking-wider ${i === step ? "text-[#137EFD] dark:text-[#5AB8FF]" : "text-[#5F6E8C]"}`}
               >
                 {i < step
                   ? "Complete"
@@ -977,7 +977,7 @@ function CampaignEditor({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="text-lg font-semibold">{campaign.name}</h3>
-              <p className="mt-1 text-sm text-[#6B7A99]">
+              <p className="mt-1 text-sm text-[#4C5A7A] dark:text-slate-400">
                 {campaign.total_contacts} recipients ·{" "}
                 {campaign.progress_percent}% processed
               </p>
@@ -1026,7 +1026,7 @@ function CampaignEditor({
             ))}
             {/* FIXED: Removed stray /> here */}
           </div>
-          <p className="text-xs text-[#9AA8C2]">
+          <p className="text-xs text-[#5F6E8C] dark:text-slate-400">
             Submission progress is separate from delivery. Receipts continue
             updating after the campaign finishes.
           </p>
@@ -1180,7 +1180,7 @@ function CampaignEditor({
                 </form>
               </details>
               {result && (
-                <div role="status" className="text-xs text-[#6B7A99]">
+                <div role="status" className="text-xs text-[#4C5A7A] dark:text-slate-400">
                   {result.accepted} added · {result.rejected_count} rejected
                   {result.rejected.length > 0 && (
                     <ul className="mt-2 max-h-32 space-y-1 overflow-y-auto text-rose-600">
@@ -1201,8 +1201,8 @@ function CampaignEditor({
                   <table className="w-full text-left text-xs">
                     <thead>
                       <tr>
-                        <th className="p-2 font-medium text-[#6B7A99]">Name</th>
-                        <th className="p-2 font-medium text-[#6B7A99]">
+                        <th className="p-2 font-medium text-[#4C5A7A] dark:text-slate-400">Name</th>
+                        <th className="p-2 font-medium text-[#4C5A7A] dark:text-slate-400">
                           Number
                         </th>
                         <th>
@@ -1243,7 +1243,7 @@ function CampaignEditor({
                   change={setOffset}
                 />
               </details>
-              <p className="text-[10px] text-[#9AA8C2]">
+              <p className="text-[11px] text-[#5F6E8C] dark:text-slate-400">
                 Use country codes for international numbers. Bare 10-digit
                 numbers use +91.
               </p>
@@ -1253,7 +1253,7 @@ function CampaignEditor({
               className={`${card} scroll-mt-24 space-y-5 p-5 sm:p-6`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="rounded-full bg-[#EAF3FF] px-2 py-1 text-[10px] text-[#137EFD] dark:bg-indigo-950 dark:text-[#5AB8FF]">
+                <span className="rounded-full bg-[#EAF3FF] px-2 py-1 text-[11px] text-[#137EFD] dark:bg-indigo-950 dark:text-[#5AB8FF]">
                   {template?.category || "TEMPLATE"}
                 </span>
                 {template && <Badge value={template.status} />}
@@ -1271,13 +1271,13 @@ function CampaignEditor({
 
               <div className="rounded-xl bg-[#EAF3FF] p-4 dark:bg-slate-950">
                 <p className={label}>Template message</p>
-                <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-[#6B7A99] dark:text-slate-300">
+                <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-[#4C5A7A] dark:text-slate-300">
                   {template?.body || "Select a template to begin."}
                 </p>
               </div>
               <div>
                 <h3 className="text-sm font-semibold">Data association</h3>
-                <p className="mt-1 text-xs text-[#6B7A99]">
+                <p className="mt-1 text-xs text-[#4C5A7A] dark:text-slate-400">
                   Only what this template requires is shown. Match each to a CSV
                   column or a fixed value.
                 </p>
@@ -1289,7 +1289,7 @@ function CampaignEditor({
                 if (!group.length) return null;
                 return (
                   <div key={section} className="space-y-2">
-                    <h4 className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7A99]">
+                    <h4 className="text-[11px] font-semibold uppercase tracking-wider text-[#4C5A7A] dark:text-slate-400">
                       {section}
                     </h4>
                     {group.map((field) =>
@@ -1324,7 +1324,7 @@ function CampaignEditor({
                           </code>
                           <ArrowRightLeft
                             size={13}
-                            className="hidden text-[#9AA8C2] sm:block"
+                            className="hidden text-[#5F6E8C] dark:text-slate-400 sm:block"
                           />
                           <div className="grid min-w-0 grid-cols-[105px_1fr] gap-2">
                             <select
@@ -1375,7 +1375,7 @@ function CampaignEditor({
                 );
               })}
               {template && !(template.slot_fields || []).length && (
-                <p className="rounded-xl bg-[#EAF3FF] p-3 text-xs text-[#6B7A99] dark:bg-slate-950 dark:text-slate-300">
+                <p className="rounded-xl bg-[#EAF3FF] p-3 text-xs text-[#4C5A7A] dark:bg-slate-950 dark:text-slate-300">
                   This template does not require any variable mapping.
                 </p>
               )}
@@ -1422,7 +1422,7 @@ function CampaignEditor({
                   <Smartphone size={17} className="text-emerald-600" />
                   Recipient previews
                 </h3>
-                <span className="rounded-full bg-[#EAF3FF] px-2 py-1 text-[9px] text-[#6B7A99] dark:bg-slate-800">
+                <span className="rounded-full bg-[#EAF3FF] px-2 py-1 text-[9px] text-[#4C5A7A] dark:text-slate-400 dark:bg-slate-800">
                   {preview
                     ? `${preview.previews.length} of ${preview.total}`
                     : "Awaiting validation"}
@@ -1432,11 +1432,11 @@ function CampaignEditor({
                 <div className="mt-4 grid items-start gap-4 sm:grid-cols-[minmax(0,1fr)_260px]">
                   <dl className="space-y-1.5 text-xs">
                     <div className="flex gap-2">
-                      <dt className="text-[#9AA8C2]">Template</dt>
+                      <dt className="text-[#5F6E8C] dark:text-slate-400">Template</dt>
                       <dd className="font-medium">{template.name}</dd>
                     </div>
                     <div className="flex gap-2">
-                      <dt className="text-[#9AA8C2]">Recipients</dt>
+                      <dt className="text-[#5F6E8C] dark:text-slate-400">Recipients</dt>
                       <dd className="font-medium">
                         {preview ? preview.valid : (result?.accepted ?? 0)}
                       </dd>
@@ -1444,7 +1444,7 @@ function CampaignEditor({
                     {(template.slot_fields || []).length ? (
                       (template.slot_fields || []).map((f) => (
                         <div key={f.slot} className="flex gap-2">
-                          <dt className="text-[#9AA8C2]">{f.label}</dt>
+                          <dt className="text-[#5F6E8C] dark:text-slate-400">{f.label}</dt>
                           <dd className="font-medium">
                             →{" "}
                             {mapping[f.slot]?.source === "media"
@@ -1454,7 +1454,7 @@ function CampaignEditor({
                         </div>
                       ))
                     ) : (
-                      <div className="text-[#6B7A99]">
+                      <div className="text-[#4C5A7A] dark:text-slate-400">
                         This template does not require variable mapping.
                       </div>
                     )}
@@ -1477,20 +1477,20 @@ function CampaignEditor({
                           <span className="truncate text-xs font-medium">
                             {p.contact_name || "Recipient"}
                           </span>
-                          <span className="text-[10px] text-[#9AA8C2]">
+                          <span className="text-[11px] text-[#5F6E8C] dark:text-slate-400">
                             {p.destination}
                           </span>
                         </div>
-                        <p className="whitespace-pre-wrap break-words rounded-lg bg-white p-3 text-xs leading-relaxed text-[#6B7A99] dark:bg-slate-800 dark:text-slate-200">
+                        <p className="whitespace-pre-wrap break-words rounded-lg bg-white p-3 text-xs leading-relaxed text-[#4C5A7A] dark:bg-slate-800 dark:text-slate-200">
                           {p.body}
                         </p>
-                        <p className="mt-2 text-right text-[9px] text-[#9AA8C2]">
+                        <p className="mt-2 text-right text-[9px] text-[#5F6E8C] dark:text-slate-400">
                           Preview · not sent
                         </p>
                       </article>
                     ))}
                   </div>
-                  <p className="mt-4 text-[11px] text-[#6B7A99]">
+                  <p className="mt-4 text-[11px] text-[#4C5A7A] dark:text-slate-400">
                     All {preview.total} recipients validated. Showing up to 10
                     previews.
                   </p>
@@ -1521,7 +1521,7 @@ function CampaignEditor({
                   <p className="text-sm font-medium">
                     See exactly what you’ll send
                   </p>
-                  <p className="mx-auto mt-2 max-w-[220px] text-xs leading-relaxed text-[#9AA8C2]">
+                  <p className="mx-auto mt-2 max-w-[220px] text-xs leading-relaxed text-[#5F6E8C] dark:text-slate-400">
                     Add recipients and map your variables, then validate to
                     generate personalized previews.
                   </p>
@@ -1549,17 +1549,17 @@ function CampaignEditor({
               </Field>
               <dl className="space-y-3 rounded-xl bg-[#EAF3FF] p-4 text-xs dark:bg-slate-950">
                 <div className="flex justify-between gap-3">
-                  <dt className="text-[#6B7A99]">Saved recipients</dt>
+                  <dt className="text-[#4C5A7A] dark:text-slate-400">Saved recipients</dt>
                   <dd className="font-semibold">{campaign.total_contacts}</dd>
                 </div>
                 <div className="flex justify-between gap-3">
-                  <dt className="text-[#6B7A99]">Ready to send</dt>
+                  <dt className="text-[#4C5A7A] dark:text-slate-400">Ready to send</dt>
                   <dd className="font-semibold text-[#137EFD] dark:text-[#5AB8FF]">
                     {preview ? preview.valid : "Validate first"}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-3">
-                  <dt className="text-[#6B7A99]">Sending method</dt>
+                  <dt className="text-[#4C5A7A] dark:text-slate-400">Sending method</dt>
                   <dd>Queued delivery</dd>
                 </div>
               </dl>
@@ -1595,7 +1595,7 @@ function CampaignEditor({
                 </div>
                 {scheduleMode === "timer" && (
                   <div className="space-y-1.5 pt-1">
-                    <label className="block text-[11px] font-medium text-[#6B7A99]">
+                    <label className="block text-[11px] font-medium text-[#4C5A7A] dark:text-slate-400">
                       Run campaign at date & time:
                     </label>
                     <input
@@ -1606,14 +1606,14 @@ function CampaignEditor({
                       onChange={(e) => setScheduledTime(e.target.value)}
                       className="w-full rounded-xl border border-sky-100 bg-white p-2.5 text-xs outline-none focus:border-[#137EFD] dark:border-slate-700 dark:bg-slate-900"
                     />
-                    <p className="text-[10px] text-[#9AA8C2]">
+                    <p className="text-[11px] text-[#5F6E8C] dark:text-slate-400">
                       The campaign will be queued and sent out automatically at this scheduled time.
                     </p>
                   </div>
                 )}
               </div>
 
-              <label className="flex items-start gap-2.5 text-xs leading-relaxed text-[#6B7A99] dark:text-slate-300">
+              <label className="flex items-start gap-2.5 text-xs leading-relaxed text-[#4C5A7A] dark:text-slate-300">
                 <input
                   type="checkbox"
                   className="mt-0.5 shrink-0"
@@ -1651,7 +1651,7 @@ function CampaignEditor({
                 Send campaign
                 {preview?.valid ? ` (${preview.valid} recipients)` : ""}
               </button>
-              <p className="text-[10px] leading-relaxed text-[#9AA8C2]">
+              <p className="text-[11px] leading-relaxed text-[#5F6E8C] dark:text-slate-400">
                 Messages use your connected sender. Provider limits apply;
                 delivery is tracked after submission.
               </p>

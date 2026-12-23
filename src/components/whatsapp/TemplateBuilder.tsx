@@ -126,7 +126,7 @@ export default function TemplateBuilder({
         <h2 className="text-lg font-bold">
           {editing ? `Edit draft · ${editing.name}` : "Build a template"}
         </h2>
-        <p className="mt-1 text-sm text-[#6B7A99]">
+        <p className="mt-1 text-sm text-[#4C5A7A] dark:text-slate-400">
           Every template is reviewed before it can be sent. The preview shows
           exactly what a recipient sees.
         </p>
@@ -171,7 +171,7 @@ export default function TemplateBuilder({
                   type="button"
                   aria-pressed={draft.header.format === format}
                   onClick={() => patch({ header: { ...draft.header, format } })}
-                  className={`rounded-xl px-3 py-1.5 text-xs font-semibold capitalize ${draft.header.format === format ? "bg-[#137EFD] text-white" : "bg-[#EEF3FB] text-[#6B7A99] hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"}`}
+                  className={`rounded-xl px-3 py-1.5 text-xs font-semibold capitalize ${draft.header.format === format ? "bg-[#137EFD] text-white" : "bg-[#EEF3FB] text-[#4C5A7A] hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"}`}
                 >
                   {format.toLowerCase()}
                 </button>
@@ -264,7 +264,7 @@ export default function TemplateBuilder({
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-[#6B7A99]">
+                <p className="text-xs text-[#4C5A7A] dark:text-slate-400">
                   This file is used as the example for review. Each send
                   attaches its own file to the header.
                 </p>
@@ -287,7 +287,7 @@ export default function TemplateBuilder({
             </Field>
             <div className="flex items-start justify-between gap-3">
               <Problem message={show("body")} />
-              <p className="ml-auto shrink-0 text-xs text-[#6B7A99]">
+              <p className="ml-auto shrink-0 text-xs text-[#4C5A7A] dark:text-slate-400">
                 {draft.body.length.toLocaleString()}/{BODY_MAX.toLocaleString()}
               </p>
             </div>
@@ -296,7 +296,7 @@ export default function TemplateBuilder({
           {keys.length > 0 && (
             <div className="rounded-2xl bg-[#EAF3FF] p-4 dark:bg-slate-950">
               <h3 className="text-sm font-semibold">Variable examples</h3>
-              <p className="mt-1 text-xs text-[#6B7A99]">
+              <p className="mt-1 text-xs text-[#4C5A7A] dark:text-slate-400">
                 These values are used for review and in the preview.
               </p>
               <div className="mt-3 space-y-3">
@@ -351,7 +351,7 @@ export default function TemplateBuilder({
                     <button
                       type="button"
                       aria-label={`Remove button ${i + 1}`}
-                      className="rounded p-1 text-[#9AA8C2] hover:text-rose-600"
+                      className="rounded p-1 text-[#5F6E8C] dark:text-slate-400 hover:text-rose-600"
                       onClick={() =>
                         patch({
                           buttons: draft.buttons.filter((_, j) => j !== i),
@@ -431,7 +431,7 @@ export default function TemplateBuilder({
                 );
               })}
             </div>
-            <p className="mt-2 text-xs text-[#6B7A99]">
+            <p className="mt-2 text-xs text-[#4C5A7A] dark:text-slate-400">
               WhatsApp allows up to {BUTTONS_MAX} buttons:{" "}
               {BUTTON_LIMITS.QUICK_REPLY} quick replies, {BUTTON_LIMITS.URL}{" "}
               links and {BUTTON_LIMITS.PHONE_NUMBER} phone number.

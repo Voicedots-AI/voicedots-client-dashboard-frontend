@@ -68,7 +68,7 @@ function MediaBlock({
       </video>
     );
   return (
-    <div className="mb-2 flex flex-col items-center justify-center gap-1.5 rounded-xl bg-[#EEF3FB] py-6 text-[#9AA8C2] dark:bg-slate-700/60">
+    <div className="mb-2 flex flex-col items-center justify-center gap-1.5 rounded-xl bg-[#EEF3FB] py-6 text-[#5F6E8C] dark:text-slate-400 dark:bg-slate-700/60">
       <Icon size={22} />
       <span className="text-[11px] font-medium">{label}</span>
     </div>
@@ -102,7 +102,7 @@ export default function TemplatePreview({
   });
   return (
     <div className="rounded-2xl bg-[#f6f4ff] p-3 dark:bg-slate-950/60">
-      <p className="mb-2 text-center text-[10px] font-medium uppercase tracking-wider text-[#9AA8C2]">
+      <p className="mb-2 text-center text-[11px] font-medium uppercase tracking-wider text-[#5F6E8C] dark:text-slate-400">
         Preview
       </p>
       <div className="mx-auto max-w-[340px]">
@@ -122,17 +122,17 @@ export default function TemplatePreview({
             )}
             <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">
               {fill(body, examples) || (
-                <span className="text-[#9AA8C2]">
+                <span className="text-[#5F6E8C] dark:text-slate-400">
                   Your message will appear here as you type.
                 </span>
               )}
             </p>
             {footer && (
-              <p className="mt-2 break-words text-[11px] leading-snug text-[#9AA8C2]">
+              <p className="mt-2 break-words text-[11px] leading-snug text-[#5F6E8C] dark:text-slate-400">
                 {footer}
               </p>
             )}
-            <div className="mt-1.5 flex items-center justify-end gap-1 text-[10px] text-[#9AA8C2]">
+            <div className="mt-1.5 flex items-center justify-end gap-1 text-[11px] text-[#5F6E8C] dark:text-slate-400">
               <time>{time}</time>
               <CheckCheck size={13} className="text-sky-500" />
             </div>
