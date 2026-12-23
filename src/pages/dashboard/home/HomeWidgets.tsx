@@ -346,9 +346,9 @@ export function CoverageBar({ insights }: { insights: InsightsResponse | null })
     { key: "not_assessable", count: t.not_assessable, label: "not enough speech to judge", color: PALETTE.slate,
       filters: { analysis_state: "not_assessable" },
       note: "Missed, silent or very short calls. They are analysed, but say too little to score." },
-    { key: "pending", count: t.pending, label: "waiting for analysis", color: PALETTE.yellow,
+    { key: "pending", count: t.pending, label: "not analysed", color: PALETTE.yellow,
       filters: { analysis_state: "pending" },
-      note: "The background worker has not analysed these yet. They join the figures once it does." },
+      note: "Recent ones are analysed shortly. Older ones from before analysis was switched on are not." },
     { key: "no_transcript", count: t.no_transcript, label: "no transcript", color: "#C3CEDF",
       filters: { analysis_state: "no_transcript" },
       note: "Nothing was recorded, so there is nothing to analyse." },
@@ -884,7 +884,7 @@ const STATUS_CLS = {
 
 /** What the team should do with this conversation, from its analysis. */
 function conversationStatus(conv: ConversationsListSummary): { label: string; cls: string } {
-  if (conv.analysed === false) return { label: "Analysing", cls: STATUS_CLS.grey };
+  if (conv.analysed === false) return { label: conv.analysis_due ? "Analysing" : "Not analysed", cls: STATUS_CLS.grey };
   if (conv.urgent) return { label: "Escalated", cls: STATUS_CLS.red };
   switch (conv.category) {
     case "Callback Required":
@@ -936,7 +936,7 @@ export function RecentConversationsCard({ items, loading, className = "" }: { it
               {items.map((conv) => {
                 const channel = channelMeta(conv.source);
                 const sentiment =
-                  conv.analysed === false
+                  conv.analysed === false && conv.analysis_due
                     ? SENTIMENT_BADGE.pending
                     : SENTIMENT_BADGE[conv.sentiment ?? "none"] ?? SENTIMENT_BADGE.none;
                 const status = conversationStatus(conv);

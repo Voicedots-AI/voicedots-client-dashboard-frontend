@@ -23,6 +23,7 @@ import type {
 } from "@/types/conversation.types";
 import type { CallStatsResponse } from "@/types/insights.types";
 import type { BatchSummary } from "@/api/outboundBatches";
+import { outcomeLabel } from "@/lib/outcome";
 import { ConversationAudioPlayer } from "@/components/ConversationAudioPlayer";
 import { EmptyState, SegmentTabs, StatTile } from "@/components/comms/CommsKit";
 
@@ -97,8 +98,8 @@ const callStatus = (call: ConversationsListSummary, direction: Direction) => {
 };
 
 function SentimentBadge({ call }: { call: ConversationsListSummary }) {
-  if (!call.analysed) return <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-medium ${MUTED_BADGE}`}>Analysing</span>;
-  if (!call.sentiment) return <span className="text-[11px] text-[#9AA8C2]">—</span>;
+  if (!call.analysed) return <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-medium ${MUTED_BADGE}`}>{call.analysis_due ? "Analysing" : "Not analysed"}</span>;
+  if (!call.sentiment) return <span className="text-[11px] text-[#5F6E8C] dark:text-slate-400">—</span>;
   return (
     <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-medium ${SENTIMENT_CLS[call.sentiment] ?? MUTED_BADGE}`}>
       {cap(call.sentiment)}
@@ -109,7 +110,7 @@ function SentimentBadge({ call }: { call: ConversationsListSummary }) {
 function Field({ label, value, tone }: { label: string; value?: string | null; tone?: string }) {
   return (
     <div className="rounded-xl border border-[#E6EDF8] bg-[#F4F9FF] p-3.5 dark:border-slate-800 dark:bg-slate-800/50">
-      <span className="text-[#6B7A99]">{label}</span>
+      <span className="text-[#4C5A7A] dark:text-slate-400">{label}</span>
       <p className={`mt-1 font-semibold ${tone ?? "text-[#0B1B3F] dark:text-white"}`}>{value || "—"}</p>
     </div>
   );
@@ -367,14 +368,14 @@ export default function CallingOverviewTab({ agentId }: CallingOverviewTabProps)
                 <option value="">All outcomes</option>
                 {CATEGORIES.map((c) => (
                   <option key={c} value={c}>
-                    {c}
+                    {c === "Not Assessable" ? "No reply or too little speech" : c}
                   </option>
                 ))}
               </select>
 
               <div className="flex items-center gap-2">
                 <div className="relative">
-                  <Search size={14} className="absolute left-3 top-2.5 text-[#9AA8C2]" />
+                  <Search size={14} className="absolute left-3 top-2.5 text-[#5F6E8C] dark:text-slate-400" />
                   <input
                     type="text"
                     value={search}
@@ -404,7 +405,7 @@ export default function CallingOverviewTab({ agentId }: CallingOverviewTabProps)
 
             <div className="mt-4 overflow-x-auto">
               {loading ? (
-                <div className="flex items-center justify-center py-12 text-xs text-[#9AA8C2]">
+                <div className="flex items-center justify-center py-12 text-xs text-[#5F6E8C] dark:text-slate-400">
                   <Loader2 size={18} className="mr-2 animate-spin text-[#137EFD]" />
                   Loading calls…
                 </div>
@@ -426,7 +427,7 @@ export default function CallingOverviewTab({ agentId }: CallingOverviewTabProps)
               ) : (
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E6EDF8] text-[11px] font-semibold text-[#9AA8C2] dark:border-slate-800 dark:text-[#6B7A99]">
+                    <tr className="border-b border-[#E6EDF8] text-[11px] font-semibold text-[#5F6E8C] dark:border-slate-800 dark:text-slate-400">
                       <th className="py-2.5 pl-2 font-medium">Date & Time</th>
                       <th className="py-2.5 font-medium">Caller</th>
                       <th className="py-2.5 font-medium">Outcome</th>
@@ -448,20 +449,20 @@ export default function CallingOverviewTab({ agentId }: CallingOverviewTabProps)
                             isSelected ? "bg-[#EAF3FF] dark:bg-indigo-950/40" : "hover:bg-[#F4F9FF] dark:hover:bg-slate-800/50"
                           }`}
                         >
-                          <td className="whitespace-nowrap py-3 pl-2 font-medium text-[#6B7A99] dark:text-slate-300">{formatWhen(call.start_time)}</td>
+                          <td className="whitespace-nowrap py-3 pl-2 font-medium text-[#4C5A7A] dark:text-slate-300">{formatWhen(call.start_time)}</td>
                           <td className="py-3">
                             <p className="max-w-[180px] truncate font-semibold text-[#0B1B3F] dark:text-white">{call.contact_name || call.title || "Unknown caller"}</p>
-                            <p className="text-[11px] text-[#9AA8C2]">{call.caller_phone || "Number not recorded"}</p>
+                            <p className="text-[11px] text-[#5F6E8C] dark:text-slate-400">{call.caller_phone || "Number not recorded"}</p>
                           </td>
                           <td className="whitespace-nowrap py-3">
                             <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-medium ${CATEGORY_CLS[call.category ?? ""] ?? CATEGORY_DEFAULT}`}>
-                              {call.category || "Not Assessable"}
+                              {outcomeLabel(call)}
                             </span>
                           </td>
                           <td className="whitespace-nowrap py-3">
                             <SentimentBadge call={call} />
                           </td>
-                          <td className="whitespace-nowrap py-3 font-medium text-[#6B7A99] dark:text-[#9AA8C2]">{formatSec(call.duration)}</td>
+                          <td className="whitespace-nowrap py-3 font-medium text-[#4C5A7A] dark:text-slate-400">{formatSec(call.duration)}</td>
                           <td className="whitespace-nowrap py-3">
                             <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${status.cls}`}>{status.label}</span>
                           </td>
@@ -485,7 +486,7 @@ export default function CallingOverviewTab({ agentId }: CallingOverviewTabProps)
               )}
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E6EDF8] pt-4 text-xs text-[#6B7A99] dark:border-slate-800 dark:text-[#9AA8C2]">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E6EDF8] pt-4 text-xs text-[#4C5A7A] dark:border-slate-800 dark:text-slate-400">
               <span>
                 Showing {total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1} - {Math.min(page * PAGE_SIZE, total)} of {total.toLocaleString()} calls
               </span>
@@ -520,12 +521,12 @@ export default function CallingOverviewTab({ agentId }: CallingOverviewTabProps)
         <div className="lg:col-span-5 xl:col-span-4">
           <div className="sticky top-6 flex flex-col rounded-2xl bg-white p-5 shadow-[0_8px_26px_rgba(18,50,120,0.09)] ring-1 ring-sky-100/80 dark:bg-slate-900 dark:ring-slate-800">
             {!selected ? (
-              <p className="py-16 text-center text-xs text-[#9AA8C2]">Select a call to see its details.</p>
+              <p className="py-16 text-center text-xs text-[#5F6E8C] dark:text-slate-400">Select a call to see its details.</p>
             ) : (
               <>
                 <div className="flex items-center justify-between border-b border-[#E6EDF8] pb-3 dark:border-slate-800">
                   <span className="text-xs font-bold text-[#0B1B3F] dark:text-slate-200">Call Details</span>
-                  <div className="flex items-center gap-1.5 text-xs text-[#9AA8C2]">
+                  <div className="flex items-center gap-1.5 text-xs text-[#5F6E8C] dark:text-slate-400">
                     <button
                       type="button"
                       disabled={selectedIndex <= 0}
@@ -557,8 +558,8 @@ export default function CallingOverviewTab({ agentId }: CallingOverviewTabProps)
                     </div>
                     <div className="min-w-0">
                       <h3 className="truncate text-sm font-bold text-[#0B1B3F] dark:text-white">{callerName}</h3>
-                      <p className="text-xs text-[#6B7A99]">{callerPhone}</p>
-                      <div className="mt-1 flex items-center gap-1.5 text-[11px] text-[#9AA8C2]">
+                      <p className="text-xs text-[#4C5A7A] dark:text-slate-400">{callerPhone}</p>
+                      <div className="mt-1 flex items-center gap-1.5 text-[11px] text-[#5F6E8C] dark:text-slate-400">
                         <Clock size={11} />
                         <span>
                           {formatWhen(selected.start_time)} • {formatSec(selected.duration)}
@@ -585,7 +586,7 @@ export default function CallingOverviewTab({ agentId }: CallingOverviewTabProps)
                       type="button"
                       onClick={() => setSubTab(key)}
                       className={`px-2 pb-2.5 transition-all ${
-                        subTab === key ? "border-b-2 border-[#137EFD] text-[#137EFD] dark:text-[#5AB8FF]" : "text-[#9AA8C2] hover:text-[#6B7A99]"
+                        subTab === key ? "border-b-2 border-[#137EFD] text-[#137EFD] dark:text-[#5AB8FF]" : "text-[#5F6E8C] hover:text-[#6B7A99]"
                       }`}
                     >
                       {label}
@@ -595,7 +596,7 @@ export default function CallingOverviewTab({ agentId }: CallingOverviewTabProps)
 
                 <div className="mt-4 max-h-[380px] flex-1 space-y-3.5 overflow-y-auto pr-1">
                   {loadingDetails ? (
-                    <div className="flex flex-col items-center justify-center gap-2 py-10 text-xs text-[#9AA8C2]">
+                    <div className="flex flex-col items-center justify-center gap-2 py-10 text-xs text-[#5F6E8C] dark:text-slate-400">
                       <Loader2 size={18} className="animate-spin text-[#137EFD]" />
                       <span>Fetching call details…</span>
                     </div>
@@ -606,8 +607,8 @@ export default function CallingOverviewTab({ agentId }: CallingOverviewTabProps)
                           const ai = t.role === "agent" || t.role === "assistant";
                           return (
                             <div key={idx} className="flex items-start gap-2.5 text-xs">
-                              <span className="mt-1 shrink-0 font-mono text-[10px] text-[#9AA8C2]">{formatSec(t.timestamp || 0)}</span>
-                              <div className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white ${ai ? "bg-[#137EFD]" : "bg-blue-500"}`}>
+                              <span className="mt-1 shrink-0 font-mono text-[11px] text-[#5F6E8C] dark:text-slate-400">{formatSec(t.timestamp || 0)}</span>
+                              <div className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white ${ai ? "bg-[#137EFD]" : "bg-blue-500"}`}>
                                 {ai ? "AI" : <User size={12} />}
                               </div>
                               <div
@@ -624,7 +625,7 @@ export default function CallingOverviewTab({ agentId }: CallingOverviewTabProps)
                         })}
                       </div>
                     ) : (
-                      <p className="py-8 text-center text-xs text-[#9AA8C2]">No transcript was recorded for this call.</p>
+                      <p className="py-8 text-center text-xs text-[#5F6E8C] dark:text-slate-400">No transcript was recorded for this call.</p>
                     )
                   ) : subTab === "summary" ? (
                     <div className="rounded-xl border border-sky-200 bg-[#EAF3FF] p-4 text-xs dark:border-indigo-900 dark:bg-indigo-950/30">
@@ -658,7 +659,7 @@ export default function CallingOverviewTab({ agentId }: CallingOverviewTabProps)
                         <Field label="Interest level" value={analysis?.interest_level} />
                       </div>
                     ) : (
-                      <p className="py-8 text-center text-xs text-[#9AA8C2]">This call is still being analysed.</p>
+                      <p className="py-8 text-center text-xs text-[#5F6E8C] dark:text-slate-400">This call is still being analysed.</p>
                     )
                   ) : (
                     <div className="space-y-3 text-xs">

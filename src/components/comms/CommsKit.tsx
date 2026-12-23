@@ -15,7 +15,7 @@ export const CARD =
   "rounded-2xl bg-white shadow-[0_1px_2px_rgba(18,50,120,0.04),0_4px_16px_rgba(18,50,120,0.05)] ring-1 ring-sky-100/80 dark:bg-[#0F1A33] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] dark:ring-white/[0.07]";
 
 export const INPUT =
-  "mt-1 w-full rounded-xl border-0 bg-[#F4F9FF] px-3.5 py-2.5 text-sm text-[#0B1B3F] ring-1 ring-sky-100 outline-none transition placeholder:text-[#9AA8C2] focus:bg-white focus:ring-2 focus:ring-[#137EFD] dark:bg-[#0A1328] dark:text-slate-100 dark:ring-white/10 dark:placeholder:text-slate-500 dark:focus:bg-[#0A1328]";
+  "mt-1 w-full rounded-xl border-0 bg-[#F4F9FF] px-3.5 py-2.5 text-sm text-[#0B1B3F] ring-1 ring-sky-100 outline-none transition placeholder:text-[#5F6E8C] focus:bg-white focus:ring-2 focus:ring-[#137EFD] dark:bg-[#0A1328] dark:text-slate-100 dark:ring-white/10 dark:placeholder:text-slate-500 dark:focus:bg-[#0A1328]";
 
 /** Small field label above an INPUT. */
 export const LABEL = "block text-[12px] font-medium text-[#55648A] dark:text-slate-400";
@@ -118,7 +118,7 @@ function ChatMotif() {
       </div>
       <div className="max-w-[210px] self-end rounded-2xl rounded-br-md bg-gradient-to-br from-[#1FB867] to-[#14B8A6] px-3.5 py-2 text-[12px] text-white shadow-[0_8px_20px_rgba(31,184,103,0.35)]">
         Yes, sharing the fee sheet now.
-        <span className="ml-1.5 text-[10px] text-white/75">✓✓</span>
+        <span className="ml-1.5 text-[11px] text-white/75">✓✓</span>
       </div>
       <div className="flex w-fit items-center gap-1 self-start rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/10">
         {[0, 1, 2].map((d) => (
@@ -385,7 +385,7 @@ export function SegmentTabs<T extends string>({
             aria-selected={active}
             onClick={() => onChange(key)}
             className={`inline-flex items-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#137EFD] ${
-              active ? "bg-[#137EFD] text-white" : "text-[#6B7A99] hover:bg-[#F4F9FF] hover:text-[#0B1B3F] dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
+              active ? "bg-[#137EFD] text-white" : "text-[#4C5A7A] hover:bg-[#F4F9FF] hover:text-[#0B1B3F] dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
             }`}
           >
             {Icon && <Icon size={15} />}
@@ -443,9 +443,9 @@ export function StatTile({
       <IconChip icon={icon} from={from} to={to} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
-          <p className="truncate text-[12px] font-medium text-[#6B7A99] dark:text-slate-400">{label}</p>
+          <p className="truncate text-[12px] font-medium text-[#4C5A7A] dark:text-slate-400">{label}</p>
           {sample && (
-            <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">Sample</span>
+            <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">Sample</span>
           )}
         </div>
         <p className="mt-0.5 text-[26px] font-semibold leading-none tabular-nums text-[#0B1B3F] dark:text-white">{value}</p>
@@ -461,7 +461,7 @@ export function SectionHeader({ title, description, children }: { title: string;
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
         <h2 className="text-[17px] font-semibold text-[#0B1B3F] dark:text-white">{title}</h2>
-        {description && <p className="mt-0.5 text-[13px] text-[#6B7A99] dark:text-slate-400">{description}</p>}
+        {description && <p className="mt-0.5 text-[13px] text-[#4C5A7A] dark:text-slate-400">{description}</p>}
       </div>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </div>
@@ -499,7 +499,7 @@ export function EmptyState({ icon: Icon, title, text, tone = "inbox", children }
         <Icon className="h-6 w-6" strokeWidth={2.1} />
       </span>
       <h2 className="mt-4 text-[16px] font-semibold text-[#0B1B3F] dark:text-white">{title}</h2>
-      <p className="mt-1 max-w-[46ch] text-[13px] leading-relaxed text-[#6B7A99] dark:text-slate-400">{text}</p>
+      <p className="mt-1 max-w-[46ch] text-[13px] leading-relaxed text-[#4C5A7A] dark:text-slate-400">{text}</p>
       {children && <div className="mt-5 flex flex-wrap justify-center gap-2">{children}</div>}
     </div>
   );
@@ -511,7 +511,7 @@ export function Pager({ page, pages, onPage, total, noun }: { page: number; page
   const nums = Array.from({ length: pages }, (_, i) => i + 1).filter((n) => n === 1 || n === pages || Math.abs(n - page) <= 1);
   return (
     <nav aria-label="Pagination" className={`${CARD} flex flex-col items-center justify-between gap-3 px-4 py-3 sm:flex-row`}>
-      <p className="text-[12px] text-[#6B7A99] dark:text-slate-400">
+      <p className="text-[12px] text-[#4C5A7A] dark:text-slate-400">
         Page <span className="font-semibold text-[#0B1B3F] dark:text-white">{page}</span> of {pages}
         {total !== undefined && <> · {total.toLocaleString()} {noun}</>}
       </p>
@@ -519,13 +519,13 @@ export function Pager({ page, pages, onPage, total, noun }: { page: number; page
         <button type="button" className={BTN_SECONDARY} disabled={page <= 1} onClick={() => onPage(page - 1)}>Previous</button>
         {nums.map((n, i) => (
           <span key={n} className="flex items-center">
-            {i > 0 && n - nums[i - 1] > 1 && <span className="px-1 text-[#9AA8C2]">…</span>}
+            {i > 0 && n - nums[i - 1] > 1 && <span className="px-1 text-[#5F6E8C] dark:text-slate-400">…</span>}
             <button
               type="button"
               aria-current={n === page ? "page" : undefined}
               onClick={() => onPage(n)}
               className={`h-9 min-w-9 rounded-lg px-2 text-[13px] font-semibold tabular-nums transition ${
-                n === page ? "bg-[#137EFD] text-white shadow-sm" : "text-[#6B7A99] hover:bg-[#F4F9FF] hover:text-[#0B1B3F] dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
+                n === page ? "bg-[#137EFD] text-white shadow-sm" : "text-[#4C5A7A] hover:bg-[#F4F9FF] hover:text-[#0B1B3F] dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
               }`}
             >
               {n}

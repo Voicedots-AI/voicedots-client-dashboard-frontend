@@ -101,7 +101,7 @@ export function OutboundCallTracker({
                 {call.status.toUpperCase()}
               </span>
             </div>
-            <p className="mt-0.5 text-xs text-[#6B7A99]">
+            <p className="mt-0.5 text-xs text-[#4C5A7A] dark:text-slate-400">
               {contactName || call.contact_name || 'Contact'}
               {destination ? ` · ${destination}` : ''} · Call ID: {call.id.slice(0, 8)}
             </p>
@@ -110,13 +110,13 @@ export function OutboundCallTracker({
 
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5 rounded-lg bg-[#EEF3FB] px-3 py-1.5 text-xs font-mono font-medium text-[#33415F] dark:bg-slate-800 dark:text-slate-200">
-            <Clock size={13} className="text-[#9AA8C2]" />
+            <Clock size={13} className="text-[#5F6E8C] dark:text-slate-400" />
             <span>{formatSeconds(elapsed)}</span>
           </div>
           {onClose && (
             <button
               onClick={onClose}
-              className="rounded-lg p-1 text-[#9AA8C2] hover:bg-[#EEF3FB] hover:text-[#6B7A99] dark:hover:bg-slate-800"
+              className="rounded-lg p-1 text-[#5F6E8C] dark:text-slate-400 hover:bg-[#EEF3FB] hover:text-[#0B1B3F] dark:hover:text-white dark:hover:bg-slate-800"
               title="Dismiss tracker"
             >
               <X size={16} />
@@ -138,7 +138,7 @@ export function OutboundCallTracker({
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#6B7A99]">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#4C5A7A] dark:text-slate-400">
               Phase 1
             </span>
             {currentPhase > 1 ? (
@@ -154,10 +154,10 @@ export function OutboundCallTracker({
             )}
           </div>
           <div className="mt-2 flex items-center gap-2">
-            <Bot size={16} className={currentPhase >= 1 ? 'text-[#137EFD]' : 'text-[#9AA8C2]'} />
+            <Bot size={16} className={currentPhase >= 1 ? 'text-[#137EFD]' : 'text-[#5F6E8C] dark:text-slate-400'} />
             <h4 className="text-sm font-bold text-[#0B1B3F] dark:text-white">AI Collecting Data</h4>
           </div>
-          <p className="mt-1 text-xs text-[#6B7A99]">
+          <p className="mt-1 text-xs text-[#4C5A7A] dark:text-slate-400">
             {currentPhase > 1
               ? 'AI voice agent & greeting synthesized'
               : currentPhase === 1 && !isFailed
@@ -177,7 +177,7 @@ export function OutboundCallTracker({
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#6B7A99]">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#4C5A7A] dark:text-slate-400">
               Phase 2
             </span>
             {currentPhase > 2 ? (
@@ -195,11 +195,11 @@ export function OutboundCallTracker({
           <div className="mt-2 flex items-center gap-2">
             <PhoneForwarded
               size={16}
-              className={currentPhase >= 2 ? 'text-[#137EFD]' : 'text-[#9AA8C2]'}
+              className={currentPhase >= 2 ? 'text-[#137EFD]' : 'text-[#5F6E8C] dark:text-slate-400'}
             />
             <h4 className="text-sm font-bold text-[#0B1B3F] dark:text-white">Send Call to User</h4>
           </div>
-          <p className="mt-1 text-xs text-[#6B7A99]">
+          <p className="mt-1 text-xs text-[#4C5A7A] dark:text-slate-400">
             {currentPhase > 2
               ? 'Handset answered by callee'
               : currentPhase === 2 && !isFailed
@@ -217,7 +217,7 @@ export function OutboundCallTracker({
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#6B7A99]">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#4C5A7A] dark:text-slate-400">
               Phase 3
             </span>
             {isConnected ? (
@@ -229,12 +229,12 @@ export function OutboundCallTracker({
             )}
           </div>
           <div className="mt-2 flex items-center gap-2">
-            <Phone size={16} className={isConnected ? 'text-emerald-600' : 'text-[#9AA8C2]'} />
+            <Phone size={16} className={isConnected ? 'text-emerald-600' : 'text-[#5F6E8C] dark:text-slate-400'} />
             <h4 className="text-sm font-bold text-[#0B1B3F] dark:text-white">
               Connected & Speaking
             </h4>
           </div>
-          <p className="mt-1 text-xs text-[#6B7A99]">
+          <p className="mt-1 text-xs text-[#4C5A7A] dark:text-slate-400">
             {isConnected
               ? 'Live conversation streaming in real-time'
               : 'Multi-turn conversation & recording'}

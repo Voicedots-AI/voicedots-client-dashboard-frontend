@@ -253,7 +253,7 @@ export default function Composer({
           )}
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">{staged.file.name}</p>
-            <p className="mt-0.5 text-xs text-[#6B7A99]">
+            <p className="mt-0.5 text-xs text-[#4C5A7A] dark:text-slate-400">
               {readableSize(staged.file.size)}
               {phase !== "idle" && ` · ${PHASE_LABEL[phase]}`}
             </p>
@@ -270,7 +270,7 @@ export default function Composer({
           <button
             type="button"
             aria-label="Remove attachment"
-            className="rounded p-1 text-[#9AA8C2] hover:text-rose-600"
+            className="rounded p-1 text-[#5F6E8C] dark:text-slate-400 hover:text-rose-600"
             onClick={discard}
             disabled={working}
           >
@@ -342,7 +342,7 @@ export default function Composer({
           {String(Math.floor(seconds / 60)).padStart(2, "0")}:
           {String(seconds % 60).padStart(2, "0")}
         </span>
-        <span className="text-xs text-[#6B7A99]">Recording…</span>
+        <span className="text-xs text-[#4C5A7A] dark:text-slate-400">Recording…</span>
         <button
           type="button"
           className="ml-auto inline-flex items-center gap-2 rounded-xl bg-[#137EFD] px-3 py-2 text-sm font-semibold text-white"
@@ -379,7 +379,7 @@ export default function Composer({
             type="button"
             aria-label="Add an attachment"
             aria-expanded={menu}
-            className="rounded-full p-3 text-[#6B7A99] hover:bg-[#EAF3FF] dark:hover:bg-slate-800"
+            className="rounded-full p-3 text-[#4C5A7A] dark:text-slate-400 hover:bg-[#EAF3FF] dark:hover:bg-slate-800"
             onClick={() => setMenu((open) => !open)}
           >
             <Paperclip size={18} />
