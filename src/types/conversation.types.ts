@@ -15,6 +15,8 @@ export interface ConversationsListSummary {
   /** v3 only: outbound when we placed the call. */
   direction?: "inbound" | "outbound";
   caller_phone?: string | null;
+  /** False when the visitor said nothing at all. */
+  spoke?: boolean;
   category?: "Follow Up" | "Interested" | "General Inquiry" | "Not Interested" | "Callback Required" | "Not Assessable";
   /** null when the person said too little to judge, or the conversation is not analysed yet. */
   sentiment?: "positive" | "neutral" | "negative" | null;

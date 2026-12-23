@@ -343,7 +343,7 @@ export function CoverageBar({ insights }: { insights: InsightsResponse | null })
     { key: "assessable", count: t.assessable, label: "analysed with enough speech", color: PALETTE.green,
       filters: { analysis_state: "assessable" },
       note: "These are the conversations behind the sentiment, intent and urgency figures." },
-    { key: "not_assessable", count: t.not_assessable, label: "too short to judge", color: PALETTE.slate,
+    { key: "not_assessable", count: t.not_assessable, label: "not enough speech to judge", color: PALETTE.slate,
       filters: { analysis_state: "not_assessable" },
       note: "Missed, silent or very short calls. They are analysed, but say too little to score." },
     { key: "pending", count: t.pending, label: "waiting for analysis", color: PALETTE.yellow,
@@ -870,7 +870,7 @@ const SENTIMENT_BADGE: Record<string, { label: string; cls: string }> = {
   positive: { label: "Positive", cls: "bg-[#DDF7E8] text-[#118A4B] dark:bg-emerald-500/15 dark:text-emerald-300" },
   neutral: { label: "Neutral", cls: "bg-[#FFF1CC] text-[#9A6B00] dark:bg-amber-500/15 dark:text-amber-300" },
   negative: { label: "Negative", cls: "bg-[#FDE4EA] text-[#C42D52] dark:bg-rose-500/15 dark:text-rose-300" },
-  none: { label: "N/A", cls: "bg-[#EEF2F7] text-[#5B6B88] dark:bg-slate-800 dark:text-slate-300" },
+  none: { label: "—", cls: "bg-[#EEF2F7] text-[#5B6B88] dark:bg-slate-800 dark:text-slate-300" },
   pending: { label: "Analysing", cls: "bg-[#EEF2F7] text-[#5B6B88] dark:bg-slate-800 dark:text-slate-300" },
 };
 
@@ -897,7 +897,7 @@ function conversationStatus(conv: ConversationsListSummary): { label: string; cl
     case "Not Interested":
       return { label: "Closed", cls: STATUS_CLS.grey };
     default:
-      return { label: "No response", cls: STATUS_CLS.grey };
+      return { label: conv.spoke ? "Not Enough Speech to Recognize" : "No response", cls: STATUS_CLS.grey };
   }
 }
 
