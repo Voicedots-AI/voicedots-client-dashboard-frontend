@@ -23,6 +23,7 @@ import type {
 } from "@/types/conversation.types";
 import type { CallStatsResponse } from "@/types/insights.types";
 import type { BatchSummary } from "@/api/outboundBatches";
+import { outcomeLabel } from "@/lib/outcome";
 import { ConversationAudioPlayer } from "@/components/ConversationAudioPlayer";
 import { EmptyState, SegmentTabs, StatTile } from "@/components/comms/CommsKit";
 
@@ -97,7 +98,7 @@ const callStatus = (call: ConversationsListSummary, direction: Direction) => {
 };
 
 function SentimentBadge({ call }: { call: ConversationsListSummary }) {
-  if (!call.analysed) return <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-medium ${MUTED_BADGE}`}>Analysing</span>;
+  if (!call.analysed) return <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-medium ${MUTED_BADGE}`}>{call.analysis_due ? "Analysing" : "Not analysed"}</span>;
   if (!call.sentiment) return <span className="text-[11px] text-[#9AA8C2]">—</span>;
   return (
     <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-medium ${SENTIMENT_CLS[call.sentiment] ?? MUTED_BADGE}`}>
@@ -367,7 +368,7 @@ export default function CallingOverviewTab({ agentId }: CallingOverviewTabProps)
                 <option value="">All outcomes</option>
                 {CATEGORIES.map((c) => (
                   <option key={c} value={c}>
-                    {c}
+                    {c === "Not Assessable" ? "No reply or too little speech" : c}
                   </option>
                 ))}
               </select>
@@ -455,7 +456,7 @@ export default function CallingOverviewTab({ agentId }: CallingOverviewTabProps)
                           </td>
                           <td className="whitespace-nowrap py-3">
                             <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-medium ${CATEGORY_CLS[call.category ?? ""] ?? CATEGORY_DEFAULT}`}>
-                              {call.category || "Not Assessable"}
+                              {outcomeLabel(call)}
                             </span>
                           </td>
                           <td className="whitespace-nowrap py-3">

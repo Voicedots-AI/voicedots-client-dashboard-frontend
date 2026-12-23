@@ -1,3 +1,4 @@
+import { outcomeLabel } from "@/lib/outcome";
 import { memoryCache } from "@/lib/memoryCache";
 import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
@@ -138,9 +139,14 @@ export function ConversationDetails() {
   const placeCall=async()=>{if(!id||!outboundAgent)return;setCalling(true);setCallStatus('');try{const result=await outboundCallsApi.create({phone_agent_id:outboundAgent.id,destination:callNumber,contact_name:lead?.name||'DSCET enquiry',consent_confirmed:consent,conversation_id:id});setActiveCall({id:result.id,status:'queued',contact_name:lead?.name||'DSCET enquiry',created_at:new Date().toISOString(),updated_at:new Date().toISOString(),user_message:result.user_message});setCallStatus(`Call queued successfully (${result.id}).`)}catch(e:any){const d=e.response?.data?.detail;setCallStatus(typeof d==='string'?d:d?.reasons?.join(' · ')||d?.message||'Unable to place the call.')}finally{setCalling(false)}};
 
   const category = data?.category || "Not Assessable";
+  const outcome = outcomeLabel({
+    category,
+    analysed: !data || !!data.sentiment_analysis,
+    spoke: !!messages?.some((m) => m.role === "user" && m.message),
+  });
   const title = lead?.name || (isWebsite ? "Website chat" : "Conversation");
   const SourceIcon = isWebsite ? Globe2 : Phone;
-  const info = <LeadInfo lead={lead} duration={data?.duration} sentiment={data?.sentiment_analysis} category={category} showContact={showLeadInfo} />;
+  const info = <LeadInfo lead={lead} duration={data?.duration} sentiment={data?.sentiment_analysis} category={category} outcome={outcome} showContact={showLeadInfo} />;
 
   return (
     <CommsShell>
@@ -170,7 +176,7 @@ export function ConversationDetails() {
                   <span className="inline-flex items-center gap-1.5"><SourceIcon size={13} />{isWebsite ? "Website chat" : "Phone call"}</span>
                   <span className="inline-flex items-center gap-1.5"><Clock size={13} />{formatDuration(data?.duration)}</span>
                   {leadPhone && !isWebsite && <span className="tabular-nums">{leadPhone}</span>}
-                  <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${CATEGORY_CHIP[category] || CATEGORY_CHIP["Not Assessable"]}`}>{category}</span>
+                  <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${CATEGORY_CHIP[category] || CATEGORY_CHIP["Not Assessable"]}`}>{outcome}</span>
                 </div>
               )}
             </div>
@@ -330,7 +336,7 @@ export function ConversationDetails() {
 
 /* ========== SHARED LEAD INFO ========== */
 
-function LeadInfo({ lead, duration, sentiment, category, showContact }: { lead?: LeadDetails | null; duration?: number; sentiment?: SentimentAnalysis | null; category: string; showContact: boolean }) {
+function LeadInfo({ lead, duration, sentiment, category, outcome, showContact }: { lead?: LeadDetails | null; duration?: number; sentiment?: SentimentAnalysis | null; category: string; outcome: string; showContact: boolean }) {
   return (
     <div className="space-y-4">
       {showContact && (
@@ -354,7 +360,7 @@ function LeadInfo({ lead, duration, sentiment, category, showContact }: { lead?:
         <CardTitle icon={FileText} from="#137EFD" to="#5AB8FF">Call summary</CardTitle>
         <div className="mt-3 space-y-2.5">
           <SummaryRow icon={<Clock size={14} />} label="Length" value={formatDuration(duration)} />
-          <SummaryRow icon={<Tag size={14} />} label="Category" value={<span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${CATEGORY_CHIP[category] || CATEGORY_CHIP["Not Assessable"]}`}>{category}</span>} />
+          <SummaryRow icon={<Tag size={14} />} label="Category" value={<span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${CATEGORY_CHIP[category] || CATEGORY_CHIP["Not Assessable"]}`}>{outcome}</span>} />
         </div>
       </section>
 

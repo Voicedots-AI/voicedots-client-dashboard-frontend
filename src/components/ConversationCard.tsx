@@ -1,3 +1,4 @@
+import { outcomeLabel } from "@/lib/outcome";
 import { Bot, CalendarClock, ChevronRight, Clock3, Globe2, MessageSquareText, Phone } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import type { ConversationsListSummary } from "@/types/conversation.types";
@@ -82,7 +83,7 @@ export function ConversationCard({ conversation, index }: ConversationCardProps)
                 {conversation.team.map((m) => m.label).join(" → ")}
               </span>
             )}
-            {conversation.analysed === false && <span className="text-[11px] italic">Analysing…</span>}
+            {conversation.analysed === false && conversation.analysis_due && <span className="text-[11px] italic">Analysing…</span>}
             <span className="hidden items-center gap-1.5 sm:inline-flex"><Clock3 size={13} />{formatDuration(conversation.duration)}</span>
             <span className="hidden items-center gap-1.5 md:inline-flex"><MessageSquareText size={13} />{conversation.message_count || 0} {conversation.message_count === 1 ? "message" : "messages"}</span>
             <span className="hidden items-center gap-1.5 lg:inline-flex">
@@ -93,7 +94,7 @@ export function ConversationCard({ conversation, index }: ConversationCardProps)
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-2 sm:gap-4">
-        <span className={`max-w-[112px] rounded-full px-2.5 py-1 text-center text-[11px] font-semibold leading-4 sm:max-w-none sm:px-3 ${tone.chip}`}>{category}</span>
+        <span className={`max-w-[112px] rounded-full px-2.5 py-1 text-center text-[11px] font-semibold leading-4 sm:max-w-none sm:px-3 ${tone.chip}`}>{outcomeLabel(conversation)}</span>
         <span className="flex h-8 w-8 items-center justify-center rounded-full text-[#9AA8C2] transition group-hover:bg-[#EAF3FF] group-hover:text-[#137EFD] dark:group-hover:bg-slate-800">
           <ChevronRight size={18} />
         </span>
