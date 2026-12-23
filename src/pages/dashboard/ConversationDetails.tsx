@@ -28,8 +28,13 @@ import { BTN, BTN_SECONDARY, CARD, CommsShell, HeroButton, IconChip, INPUT } fro
 
 const logoIcon = "/voicedotslogo.svg";
 
+// Turns are stamped with seconds since the call began, which is also the
+// position in the recording. Some older writers stored a clock time instead.
 const formatTime = (timestamp?: number) => {
-  if (!timestamp) return "";
+  if (timestamp == null) return "";
+  if (timestamp < 1e9) {
+    return `${Math.floor(timestamp / 60)}:${String(Math.floor(timestamp % 60)).padStart(2, "0")}`;
+  }
   const date = new Date(timestamp > 1e10 ? timestamp : timestamp * 1000);
   return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 };
