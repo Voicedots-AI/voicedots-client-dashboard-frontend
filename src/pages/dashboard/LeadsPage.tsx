@@ -27,7 +27,7 @@ type StatusFilter = "" | "Qualified" | "Follow Up" | "Unqualified";
 const STATUS_TABS = [
   ["", "All leads"],
   ["Qualified", "Qualified"],
-  ["Follow Up", "Follow up"],
+  ["Follow Up", "Follow-up Leads"],
   ["Unqualified", "Unqualified"],
 ] as const;
 
@@ -57,7 +57,7 @@ function LeadStatus({ value }: { value?: string }) {
       : value === "Unqualified"
         ? "bg-[#FFF1DA] text-[#A86A00] dark:bg-amber-500/10 dark:text-amber-300"
         : "bg-[#EFE6FF] text-[#6A2EE0] dark:bg-violet-500/10 dark:text-violet-300";
-  return <span className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-[11px] font-semibold ${cls}`}>{value || "Follow Up"}</span>;
+  return <span className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-[11px] font-semibold ${cls}`}>{!value || value === "Follow Up" ? "Follow-up" : value}</span>;
 }
 
 export function LeadsPage() {
@@ -77,6 +77,8 @@ export function LeadsPage() {
   const [pagination, setPagination] = useState({
     total: 0,
     qualified: 0,
+    all: 0,
+    followUp: 0,
     page: 1,
     limit: 20,
     pages: 0,
@@ -173,7 +175,8 @@ export function LeadsPage() {
     }
   };
 
-  const rate = pagination.total > 0 ? Math.round((pagination.qualified / pagination.total) * 100) : 0;
+  // The cards describe every lead in the date range and search, not just the open tab.
+  const rate = pagination.all > 0 ? Number(((pagination.qualified / pagination.all) * 100).toFixed(2)) : 0;
   const openLead = (lead: Lead) => {
     setSelectedLead(lead);
     setDrawerOpen(true);
@@ -190,8 +193,8 @@ export function LeadsPage() {
               title="Leads"
               description="Contacts your assistant captured during conversations, with the details it qualified them on."
               status={
-                <HeroStatus ok={pagination.total > 0}>
-                  {loading ? "Counting leads…" : `${pagination.total.toLocaleString()} captured · ${pagination.qualified.toLocaleString()} qualified`}
+                <HeroStatus ok={pagination.all > 0}>
+                  {loading ? "Counting leads…" : `${pagination.all.toLocaleString()} captured · ${pagination.qualified.toLocaleString()} qualified`}
                 </HeroStatus>
               }
               actions={
@@ -235,8 +238,8 @@ export function LeadsPage() {
             />
           </CommsItem>
 
-          <CommsItem className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <StatTile label="Total leads" value={loading ? "—" : pagination.total.toLocaleString()} icon={Users} from="#7732FD" to="#A779FF" foot="In this view" />
+          <CommsItem className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <StatTile label="Total leads" value={loading ? "—" : pagination.all.toLocaleString()} icon={Users} from="#7732FD" to="#A779FF" foot="All statuses" />
             <StatTile
               label="Qualified"
               value={loading ? "—" : pagination.qualified.toLocaleString()}
@@ -246,6 +249,7 @@ export function LeadsPage() {
               foot="Ready for follow-up"
               footTone="up"
             />
+            <StatTile label="Follow-up Leads" value={loading ? "—" : pagination.followUp.toLocaleString()} icon={Phone} from="#137EFD" to="#5AB8FF" foot="Need another contact" />
             <StatTile label="Qualification rate" value={loading ? "—" : `${rate}%`} icon={Percent} from="#F27198" to="#FF8FA3" foot="Qualified ÷ captured" />
           </CommsItem>
 

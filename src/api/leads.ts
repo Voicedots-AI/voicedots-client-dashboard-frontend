@@ -14,6 +14,8 @@ interface GetLeadsResponse {
     page?: number;
     total_count?: number;
     qualified_count?: number;
+    all_count?: number;
+    follow_up_count?: number;
     current_page?: number;
     limit: number;
     pages?: number;
@@ -29,6 +31,8 @@ interface GetLeadDetailsResponse {
 interface LeadsPagination {
   total: number;
   qualified: number;
+  all: number;
+  followUp: number;
   page: number;
   limit: number;
   pages: number;
@@ -103,6 +107,8 @@ const leadsApi = {
         pagination: {
           total: pag.total_count ?? pag.total ?? 0,
           qualified: pag.qualified_count ?? pag.qualified ?? 0,
+          all: pag.all_count ?? pag.total_count ?? pag.total ?? 0,
+          followUp: pag.follow_up_count ?? 0,
           page: pag.current_page ?? pag.page ?? 1,
           limit: pag.limit ?? 50,
           pages: pag.total_pages ?? pag.pages ?? 0,
