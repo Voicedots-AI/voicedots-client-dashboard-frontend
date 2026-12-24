@@ -20,8 +20,9 @@ import {apiClient} from '@/api/apiClient';
 import {shortDegreeName} from './academicDegreeLabel';
 import GDSelect from './GDSelect';
 import {selectAcademicParent} from './wizardSelection';
+import StudentImportDialog from './StudentImportDialog';
 import {useEffect,useRef,useState,type FormEvent} from 'react';
-import {Link,useSearchParams} from 'react-router-dom';
+import {useSearchParams} from 'react-router-dom';
 import {Plus,Pencil,Trash2,X,RefreshCw,Layers,Upload,Building2,SlidersHorizontal,GraduationCap,Calendar,Network} from 'lucide-react';
 import {collegeApi,collegeError} from '@/api/collegeApi';
 import './wizard-academic-tables.css';
@@ -32,7 +33,7 @@ type Semester={id:string;department_id:string;number:number;starts_on:string;end
 type Section={id:string;department_id:string;name:string;updated_at:string};
 type Program={code:string;display_name:string;total_semesters:number;total_sections?:number|null;is_active:boolean;updated_at:string};
 type CatalogDepartment={code:string;display_name:string;program_codes:string[];is_active:boolean;updated_at:string};
-export type Structure={batch:Batch[];degree:Degree[];department:Department[];semester:Semester[];section:Section[]};
+export type Structure={batch:Batch[];degree:Degree[];department:Department[];semester:Semester[];section:Section[];enrollment?:{student_id:string;semester_id:string;section_id:string|null}[]};
 export type AcademicSelection={semesterId:string;semesterNumber:number;program:string;department:string;batchLabel:string;graduationYear:number;sections?:{id:string;name:string}[]};
 type Kind='batch'|'degree'|'department'|'semester'|'section';
 type Row=Batch|Degree|Department|Semester|Section;
@@ -49,7 +50,7 @@ export default function WizardAcademicStructure({mode,onChanged,onSelection,onFi
  const shortProgram=(code:string)=>shortDegreeName(code,programs.find(p=>p.code===code)?.display_name);
  const periodLabel=(date:string)=>new Date(date+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
  const semesterOwner=(row:Semester)=>{const d=data.department.find(d=>d.id===row.department_id),g=data.degree.find(g=>g.id===d?.batch_degree_id),b=data.batch.find(b=>b.id===g?.batch_id);return [d?deptName(d.department_code):'',g?shortProgram(g.program_code):'',b?.label].filter(Boolean).join(' · ');};
- const importParams=new URLSearchParams(params);importParams.set('view','master');importParams.set('step','students');importParams.set('import','students');
+ const [importing,setImporting]=useState(false);
  const programName=shortProgram;
  const degreeLabel=(row:Degree)=>programName(row.program_code);
  const deptName=(code:string)=>departments.find(d=>d.code===code)?.display_name||code;
@@ -258,13 +259,14 @@ export default function WizardAcademicStructure({mode,onChanged,onSelection,onFi
               onClick={() => setVersion(v => v + 1)}
             />
             {mode === 'semester' && (
-              <Link
-                to={`/dashboard/placement-management?${importParams}`}
+              <button
+                type="button"
+                onClick={() => setImporting(true)}
                 className="bg-white dark:bg-slate-800 border border-[#e2e8f0] dark:border-slate-700 flex gap-[8px] items-center px-[13px] py-[9px] rounded-[8px] text-[#475569] dark:text-slate-300 text-[12px] hover:bg-slate-50 dark:hover:bg-slate-700/50 transition cursor-pointer select-none"
               >
                 <Upload size={14} />
                 <span>Import Students</span>
-              </Link>
+              </button>
             )}
             <WizardPrimaryButton
               disabled={!!error}
@@ -1205,6 +1207,7 @@ export default function WizardAcademicStructure({mode,onChanged,onSelection,onFi
           )}
         </dialog>
       )}
+      {importing && <StudentImportDialog structure={data} onClose={() => setImporting(false)} />}
        </WizardTableCard>
   );
 }

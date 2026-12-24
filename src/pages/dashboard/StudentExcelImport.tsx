@@ -2,14 +2,14 @@ import { useRef, useState } from 'react';
 import { readSheet } from 'read-excel-file/browser';
 import writeXlsxFile from 'write-excel-file/browser';
 import { collegeApi, collegeError, type CollegeStudent } from '@/api/collegeApi';
+import type { Structure } from './WizardAcademicStructure';
 
-export type ImportTarget = {
-  batchLabel: string; endYear: number; program: string; department: string;
-  semesterId: string; semesterNumber: number; sectionId: string; sectionName: string;
-};
+/** Values pre-filled into the template when the wizard filters are already chosen. Any of them may be blank. */
+export type ImportDefaults = { batchLabel?: string; program?: string; department?: string; semesterNumber?: number; sectionName?: string };
 const HEAD = ['Batch', 'Degree', 'Department', 'Semester', 'Section', 'Roll Number', 'Student Name', 'Phone', 'Email'];
 const ROWS = 100;
 const cell = (v: unknown) => (v == null ? '' : String(v).trim());
+const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
 // Phone is the student's identity. 10 digits = +91; otherwise a full number with country code.
 function phoneOf(raw: string) {
@@ -19,30 +19,52 @@ function phoneOf(raw: string) {
   return digits.length >= 7 && digits.length <= 15 ? `+${digits}` : '';
 }
 
-export default function StudentExcelImport({ target, students, onDone }: { target: ImportTarget; students: CollegeStudent[]; onDone: (message: string) => void }) {
+/** Find the batch → degree → department → semester → section a sheet row names. */
+function placeOf(structure: Structure, batchLabel: string, program: string, department: string, semester: string, section: string) {
+  const batch = structure.batch.find(b => same(b.label, batchLabel) || same(`${b.entry_year}-${b.end_year}`, batchLabel));
+  if (!batch) return { error: `batch "${batchLabel || 'blank'}" is not set up in the Master Wizard` };
+  const degree = structure.degree.find(d => d.batch_id === batch.id && same(d.program_code, program));
+  if (!degree) return { error: `degree "${program || 'blank'}" is not set up for batch ${batch.label}` };
+  const dept = structure.department.find(d => d.batch_degree_id === degree.id && same(d.department_code, department));
+  if (!dept) return { error: `department "${department || 'blank'}" is not set up for ${batch.label} ${degree.program_code}` };
+  const number = Number(semester.replace(/\D/g, ''));
+  const sem = number ? structure.semester.find(s => s.department_id === dept.id && s.number === number && s.is_active) : undefined;
+  if (semester && !sem) return { error: `Semester ${number || semester} is not an active semester of ${degree.program_code} ${dept.department_code}` };
+  const sec = section && section !== '—' ? structure.section.find(s => s.department_id === dept.id && same(s.name, section)) : undefined;
+  if (section && section !== '—' && !sec) return { error: `section "${section}" is not set up for ${dept.department_code}` };
+  return { batch, degree, dept, sem, sec };
+}
+
+export default function StudentExcelImport({ structure, defaults = {}, students, onDone }: {
+  structure: Structure; defaults?: ImportDefaults; students: CollegeStudent[]; onDone: (message: string) => void;
+}) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [problems, setProblems] = useState<string[]>([]);
 
   async function template() {
-    const fixed = [target.batchLabel, target.program, target.department, `Semester ${target.semesterNumber}`, target.sectionName || '—'];
+    const fixed = [defaults.batchLabel, defaults.program, defaults.department, defaults.semesterNumber ? `Semester ${defaults.semesterNumber}` : '', defaults.sectionName]
+      .map(value => (value ? { value, color: '#64748b' } : null));
     const head = HEAD.map(value => ({ value, fontWeight: 'bold' as const }));
-    const rows = Array.from({ length: ROWS }, () => [...fixed.map(value => ({ value, color: '#64748b' })), ...[0, 1, 2, 3].map(() => null)]);
-    const name = `students-${target.program}-${target.department}-sem${target.semesterNumber}${target.sectionName ? `-${target.sectionName}` : ''}.xlsx`;
+    const rows = Array.from({ length: ROWS }, () => [...fixed, null, null, null, null]);
+    const parts = [defaults.program, defaults.department, defaults.semesterNumber ? `sem${defaults.semesterNumber}` : '', defaults.sectionName].filter(Boolean);
+    const name = `students${parts.length ? `-${parts.join('-')}` : '-template'}.xlsx`;
     await writeXlsxFile([head, ...rows] as never, { columns: HEAD.map((_, i) => ({ width: i < 5 ? 14 : 22 })) } as never).toFile(name);
   }
 
   async function run(file: File) {
     setBusy(true); setProblems([]);
     const issues: string[] = [];
-    const ids: string[] = [];
-    let created = 0;
+    const groups = new Map<string, { semesterId: string; sectionId: string; ids: string[] }>();
+    let created = 0, placed = 0, saved = 0;
     try {
       const sheet = await readSheet(file);
       const header = (sheet[0] ?? []).map(h => cell(h).toLowerCase());
       const col = (name: string) => header.indexOf(name.toLowerCase());
-      const c = { roll: col('Roll Number'), name: col('Student Name'), phone: col('Phone'), email: col('Email') };
+      const c = { batch: col('Batch'), degree: col('Degree'), dept: col('Department'), sem: col('Semester'), sec: col('Section'),
+        roll: col('Roll Number'), name: col('Student Name'), phone: col('Phone'), email: col('Email') };
       if (c.name < 0 || c.phone < 0) throw new Error('This is not the template. Download the template and fill Student Name and Phone.');
+      const pick = (row: unknown[], index: number, fallback = '') => (index >= 0 && cell(row[index])) || fallback;
       const seen = new Set<string>();
       let serial = 0;
       for (let i = 1; i < sheet.length; i++) {
@@ -57,24 +79,41 @@ export default function StudentExcelImport({ target, students, onDone }: { targe
         if (!name) { issues.push(`${line}: name is missing`); continue; }
         if (!phone) { issues.push(`${line} (${name}): phone must be 10 digits`); continue; }
         if (!/^\S+@\S+\.\S+$/.test(email)) { issues.push(`${line} (${name}): email is missing or wrong`); continue; }
+        const place = placeOf(structure, pick(row, c.batch, defaults.batchLabel), pick(row, c.degree, defaults.program), pick(row, c.dept, defaults.department),
+          pick(row, c.sem, defaults.semesterNumber ? String(defaults.semesterNumber) : ''), pick(row, c.sec, defaults.sectionName));
+        if ('error' in place) { issues.push(`${line} (${name}): ${place.error}`); continue; }
         const key = `${phone}|${roll}`;
         if (seen.has(key)) { issues.push(`${line} (${name}): same phone and roll number repeated in the sheet`); continue; }
         seen.add(key);
         // Phone identifies the student; roll number only separates two students sharing one phone.
-        const known = students.find(s => s.phone === phone && String(s.roll_number) === roll);
-        if (known) { ids.push(known.id); continue; }
-        try {
-          const made = await collegeApi.save<{ student_id?: string }>('students', {
-            full_name: name, roll_number: roll, email, phone, program: target.program, department_code: target.department,
-            batch_label: target.batchLabel, graduation_year: target.endYear, date_of_birth: null, cgpa: null,
-            status: 'active', gender: null, allow_student_photo_upload: false,
-          });
-          if (made?.student_id) { ids.push(made.student_id); created += 1; }
-        } catch (e) { issues.push(`${line} (${name}): ${collegeError(e)}`); }
+        let id = students.find(s => s.phone === phone && String(s.roll_number) === roll)?.id;
+        if (!id) {
+          try {
+            const made = await collegeApi.save<{ student_id?: string }>('students', {
+              full_name: name, roll_number: roll, email, phone, program: place.degree.program_code, department_code: place.dept.department_code,
+              batch_label: place.batch.label, graduation_year: place.batch.end_year, date_of_birth: null, cgpa: null,
+              status: 'active', gender: null, allow_student_photo_upload: false,
+            });
+            id = made?.student_id;
+            if (id) created += 1;
+          } catch (e) { issues.push(`${line} (${name}): ${collegeError(e)}`); continue; }
+        }
+        if (!id) continue;
+        saved += 1;
+        if (place.sem) {
+          const group = `${place.sem.id}|${place.sec?.id ?? ''}`;
+          if (!groups.has(group)) groups.set(group, { semesterId: place.sem.id, sectionId: place.sec?.id ?? '', ids: [] });
+          groups.get(group)!.ids.push(id);
+        }
       }
-      if (ids.length) await collegeApi.save('master/structure/enroll', { semester_id: target.semesterId, student_ids: ids, ...(target.sectionId ? { section_id: target.sectionId } : {}) });
+      for (const g of groups.values()) {
+        try {
+          await collegeApi.save('master/structure/enroll', { semester_id: g.semesterId, student_ids: g.ids, ...(g.sectionId ? { section_id: g.sectionId } : {}) });
+          placed += g.ids.length;
+        } catch (e) { issues.push(`${g.ids.length} student${g.ids.length === 1 ? '' : 's'} could not be placed in their semester: ${collegeError(e)}`); }
+      }
       setProblems(issues);
-      onDone(`${ids.length} student${ids.length === 1 ? '' : 's'} placed in ${target.program} ${target.department} · Semester ${target.semesterNumber}${target.sectionName ? ` · Section ${target.sectionName}` : ''} (${created} new)${issues.length ? `, ${issues.length} row${issues.length === 1 ? '' : 's'} skipped` : ''}.`);
+      onDone(`${saved} student${saved === 1 ? '' : 's'} imported (${created} new, ${placed} placed in a semester)${issues.length ? `, ${issues.length} row${issues.length === 1 ? '' : 's'} skipped` : ''}.`);
     } catch (e) { setProblems([e instanceof Error && !('response' in e) ? e.message : collegeError(e)]); }
     finally { setBusy(false); if (input.current) input.current.value = ''; }
   }
