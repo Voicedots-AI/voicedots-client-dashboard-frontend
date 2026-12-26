@@ -187,7 +187,7 @@ export default function KnowledgeQA() {
                     <div className="min-w-0">
                       <span className="rounded-full bg-[#E6F7F5] px-2 py-0.5 text-[11px] font-medium text-[#0B7A6E] dark:bg-teal-500/10 dark:text-teal-200">{i.category}</span>
                       {i.status === "pending" && <span className="ml-1.5 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">Not in Main</span>}
-                      {i.status === "pending" && !i.supported && <span className="ml-1.5 rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-700 dark:bg-red-500/10 dark:text-red-200">Check: not found in your documents</span>}
+                      {i.status === "pending" && !i.supported && <span className="ml-1.5 rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-700 dark:bg-red-500/10 dark:text-red-200">Check: not verified against your documents</span>}
                       {i.times_asked > 0 && <span className="ml-1.5 text-[11px] text-[#6B7A99]">Asked {i.times_asked}×</span>}
                       <h3 className="mt-2 text-[14px] font-semibold text-[#0B1B3F] dark:text-white">Q. {i.question}</h3>
                       <p className="mt-1.5 whitespace-pre-wrap text-[13px] leading-relaxed text-[#28395E] dark:text-slate-300">A. {i.answer}</p>
