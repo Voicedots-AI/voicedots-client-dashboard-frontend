@@ -1,62 +1,97 @@
-import { useMemo, useState } from "react";
-import { MessageSquareText, Pencil, Plus, Save, Search, Trash2, X, Zap } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Check, MessageSquareText, Pencil, Plus, Save, Search, Trash2, Upload, X, Zap } from "lucide-react";
 import { BTN, BTN_SECONDARY, CARD, Notice } from "@/components/comms/CommsKit";
+import { quickAnswersAPI, type QuickAnswer, type QuickAnswerDraft } from "@/api/quickAnswers";
 
 /**
- * Frontend-only preview of the "Quick answers" knowledge base.
- * Approved question/answer pairs the assistant can answer directly (no
- * document search / extra LLM tokens). Not connected to a backend yet:
- * edits live in component state and reset on reload.
+ * Quick answers, in two lists. "Cache" holds questions picked up from calls;
+ * "Main" holds what someone added from there, typed or imported.
  */
-type QA = { id: string; category: string; question: string; answer: string };
-
-const DEMO: QA[] = [
-  { id: "1", category: "About", question: "Where is DSCET located?", answer: "DSCET is on East Coast Road (ECR) at Poonjeri, Mamallapuram, Kanchipuram district, near Chennai \u2013 603104, Tamil Nadu. There is also a second campus in Tiruppur." },
-  { id: "2", category: "About", question: "What is the full name of DSCET and who runs it?", answer: "DSCET stands for Dhanalakshmi Srinivasan College of Engineering and Technology. It is an autonomous institution managed by the Dhanalakshmi Srinivasan Health, Charitable and Educational Trust, which has over 10 years of experience in education." },
-  { id: "3", category: "About", question: "When was DSCET established?", answer: "DSCET was established in 2001 with 3 UG programmes and 150 students. Today it offers 26 programmes (18 UG and 8 PG)." },
-  { id: "4", category: "About", question: "Is DSCET an autonomous college?", answer: "Yes, DSCET is an autonomous institution, so it designs its own curriculum and runs its own examinations within university guidelines." },
-  { id: "5", category: "Admission", question: "What is the TNEA counselling code for DSCET?", answer: "The TNEA counselling code for DSCET is 1322. Use it when filling your choices during TNEA counselling." },
-  { id: "6", category: "Admission", question: "How can I apply for admission?", answer: "B.E./B.Tech admission is through TNEA counselling using code 1322. For management quota or any other admission queries, I can share the admission office contact so the team can guide you." },
-  { id: "7", category: "Admission", question: "How many seats are available?", answer: "The official programmes table lists about 1,680 seats a year across all programmes. Seat numbers can change, so please confirm the current intake with the admission office." },
-  { id: "8", category: "Courses", question: "Which courses does DSCET offer?", answer: "DSCET offers 18 UG and 8 PG programmes (26 in all). B.E. Mechatronics Engineering is the newest addition, from 2026. Tell me your interest and I can point you to the right branch." },
-  { id: "9", category: "Courses", question: "Is Mechatronics available at DSCET?", answer: "Yes. B.E. Mechatronics Engineering was introduced in 2026 and is part of the current programme list." },
-  { id: "10", category: "Placement", question: "Does DSCET provide placement support?", answer: "Yes. The placement cell trains students and brings companies to campus every year. For the latest recruiters and statistics, I can connect you with the placement office." },
-  { id: "11", category: "Campus", question: "How big is the campus?", answer: "The built-up campus area is about 3,10,000 sq. ft." },
-  { id: "12", category: "Campus", question: "Does DSCET have another campus?", answer: "Yes. DSCET has a second campus in Tiruppur: https://tiruppur.dscet.ac.in" },
-];
-
-const CATEGORIES = ["All", "About", "Admission", "Courses", "Placement", "Campus"];
+const CATEGORIES = ["All", "About", "Admission", "Courses", "Placement", "Campus", "General"];
 const FIELD =
   "w-full rounded-xl border-0 bg-[#F8FBFF] px-3 py-2.5 text-[13px] text-[#0B1B3F] outline-none ring-1 ring-sky-100 transition focus:bg-white focus:ring-2 focus:ring-[#14B8A6] dark:bg-[#0A1328] dark:text-slate-200 dark:ring-white/10";
 
 export default function KnowledgeQA() {
-  const [items, setItems] = useState<QA[]>(DEMO);
+  const [items, setItems] = useState<QuickAnswer[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [list, setList] = useState<"approved" | "pending">("approved");
   const [cat, setCat] = useState("All");
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<string | "new" | null>(null);
-  const [draft, setDraft] = useState<Omit<QA, "id">>({ category: "About", question: "", answer: "" });
-  const [notice, setNotice] = useState("");
+  const [draft, setDraft] = useState<QuickAnswerDraft>({ category: "General", question: "", answer: "" });
+  const [notice, setNotice] = useState<{ tone: "success" | "error"; text: string } | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const fail = (error: unknown) => {
+    const detail = (error as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail;
+    setNotice({ tone: "error", text: typeof detail === "string" ? detail : "Something went wrong. Please try again." });
+  };
+
+  const load = useCallback(async () => {
+    try {
+      setItems(await quickAnswersAPI.list());
+    } catch (error) {
+      fail(error);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+    // New calls show up without a refresh.
+    const timer = window.setInterval(() => void load(), 30_000);
+    return () => window.clearInterval(timer);
+  }, [load]);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return items.filter((i) => (cat === "All" || i.category === cat) && (!q || `${i.question} ${i.answer}`.toLowerCase().includes(q)));
-  }, [items, cat, query]);
+    return items.filter(
+      (i) =>
+        i.status === list &&
+        (cat === "All" || i.category === cat) &&
+        (!q || `${i.question} ${i.answer}`.toLowerCase().includes(q)),
+    );
+  }, [items, list, cat, query]);
+
+  const run = async (action: () => Promise<string>) => {
+    setBusy(true);
+    try {
+      const text = await action();
+      await load();
+      setNotice({ tone: "success", text });
+    } catch (error) {
+      fail(error);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const startNew = () => {
-    setDraft({ category: cat === "All" ? "About" : cat, question: "", answer: "" });
+    setDraft({ category: cat === "All" ? "General" : cat, question: "", answer: "" });
     setEditing("new");
   };
-  const startEdit = (i: QA) => {
+  const startEdit = (i: QuickAnswer) => {
     setDraft({ category: i.category, question: i.question, answer: i.answer });
     setEditing(i.id);
   };
-  const save = () => {
-    if (!draft.question.trim() || !draft.answer.trim()) return;
-    if (editing === "new") setItems((p) => [{ id: String(Date.now()), ...draft }, ...p]);
-    else setItems((p) => p.map((i) => (i.id === editing ? { ...i, ...draft } : i)));
-    setEditing(null);
-    setNotice("Saved (preview only — not connected to the assistant yet).");
-  };
+  const save = () =>
+    run(async () => {
+      if (editing === "new") {
+        await quickAnswersAPI.add(draft);
+        setList("approved");
+      }
+      else if (editing) await quickAnswersAPI.update(editing, draft);
+      setEditing(null);
+      return "Saved.";
+    });
+  const importFile = (file: File) =>
+    run(async () => {
+      const { imported, skipped } = await quickAnswersAPI.importExcel(file);
+      setList("approved");
+      return `Imported ${imported} questions${skipped ? `, skipped ${skipped} incomplete rows` : ""}.`;
+    });
 
   return (
     <div className="space-y-5">
@@ -66,14 +101,14 @@ export default function KnowledgeQA() {
             <Zap size={17} />
           </span>
           <p className="text-[13px] leading-relaxed text-[#28395E] dark:text-slate-300">
-            <span className="font-semibold text-[#0B1B3F] dark:text-white">Quick answers.</span> Add common questions with the exact answer you want. When a caller asks the same or a similar question, the assistant replies with your answer directly — faster, consistent, and without searching the documents again.
+            <span className="font-semibold text-[#0B1B3F] dark:text-white">Quick answers.</span> Questions callers ask collect in Cache after each call. Check the answer, edit it if needed, and add it to Main. To import, use an Excel sheet with Question, Answer and (optionally) Category columns. The assistant does not answer from this list yet.
           </p>
         </div>
       </div>
 
       {notice && (
         <div>
-          <Notice tone="success" onDismiss={() => setNotice("")}>{notice}</Notice>
+          <Notice tone={notice.tone} onDismiss={() => setNotice(null)}>{notice.text}</Notice>
         </div>
       )}
 
@@ -87,6 +122,28 @@ export default function KnowledgeQA() {
             <button type="button" onClick={startNew} className={BTN}>
               <Plus size={15} /> Add question
             </button>
+            <button type="button" onClick={() => fileRef.current?.click()} disabled={busy} className={BTN_SECONDARY}>
+              <Upload size={14} /> Import Excel
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".xlsx"
+              hidden
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (file) void importFile(file);
+              }}
+            />
+          </div>
+
+          <div className="flex gap-2 px-4 pt-3 sm:px-5" role="tablist">
+            {([["approved", "Main"], ["pending", "Cache"]] as const).map(([value, label]) => (
+              <button key={value} type="button" role="tab" aria-selected={list === value} onClick={() => setList(value)} className={list === value ? BTN : BTN_SECONDARY}>
+                {label} ({items.filter((i) => i.status === value).length})
+              </button>
+            ))}
           </div>
 
           <div className="flex flex-wrap gap-1.5 px-4 pt-3 sm:px-5">
@@ -114,14 +171,14 @@ export default function KnowledgeQA() {
                 <textarea value={draft.answer} onChange={(e) => setDraft({ ...draft, answer: e.target.value })} rows={4} placeholder="The answer the assistant should give" aria-label="Answer" className={`${FIELD} resize-y`} />
                 <div className="flex justify-end gap-2">
                   <button type="button" onClick={() => setEditing(null)} className={BTN_SECONDARY}><X size={14} /> Cancel</button>
-                  <button type="button" onClick={save} disabled={!draft.question.trim() || !draft.answer.trim()} className={BTN}><Save size={14} /> Save</button>
+                  <button type="button" onClick={save} disabled={busy || !draft.question.trim() || !draft.answer.trim()} className={BTN}><Save size={14} /> Save</button>
                 </div>
               </div>
             )}
 
             {shown.length === 0 ? (
               <div className="flex flex-col items-center gap-2 py-12 text-[13px] text-[#6B7A99] dark:text-slate-400">
-                <MessageSquareText size={22} /> No matching questions.
+                <MessageSquareText size={22} /> {loading ? "Loading…" : "No matching questions."}
               </div>
             ) : (
               shown.map((i) => (
@@ -129,12 +186,18 @@ export default function KnowledgeQA() {
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <span className="rounded-full bg-[#E6F7F5] px-2 py-0.5 text-[11px] font-medium text-[#0B7A6E] dark:bg-teal-500/10 dark:text-teal-200">{i.category}</span>
+                      {i.status === "pending" && <span className="ml-1.5 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">Not in Main</span>}
+                      {i.status === "pending" && !i.supported && <span className="ml-1.5 rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-700 dark:bg-red-500/10 dark:text-red-200">Check: not found in your documents</span>}
+                      {i.times_asked > 0 && <span className="ml-1.5 text-[11px] text-[#6B7A99]">Asked {i.times_asked}×</span>}
                       <h3 className="mt-2 text-[14px] font-semibold text-[#0B1B3F] dark:text-white">Q. {i.question}</h3>
                       <p className="mt-1.5 whitespace-pre-wrap text-[13px] leading-relaxed text-[#28395E] dark:text-slate-300">A. {i.answer}</p>
                     </div>
                     <div className="flex shrink-0 gap-1">
+                      {i.status === "pending" && (
+                        <button type="button" aria-label="Add to Main" title="Add to Main" disabled={busy} onClick={() => void run(async () => { await quickAnswersAPI.update(i.id, { status: "approved" }); return "Added to Main."; })} className="flex items-center gap-1 rounded-lg px-2 py-1 text-[12px] font-medium text-[#0B7A6E] hover:bg-[#E6F7F5] dark:hover:bg-teal-500/10"><Check size={15} /> Add to Main</button>
+                      )}
                       <button type="button" aria-label="Edit" onClick={() => startEdit(i)} className="rounded-lg p-2 text-[#6B7A99] hover:bg-[#EEF3FB] dark:hover:bg-white/[0.06]"><Pencil size={15} /></button>
-                      <button type="button" aria-label="Delete" onClick={() => setItems((p) => p.filter((x) => x.id !== i.id))} className="rounded-lg p-2 text-[#6B7A99] hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10"><Trash2 size={15} /></button>
+                      <button type="button" aria-label="Delete" disabled={busy} onClick={() => void run(async () => { await quickAnswersAPI.remove(i.id); return "Removed."; })} className="rounded-lg p-2 text-[#6B7A99] hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10"><Trash2 size={15} /></button>
                     </div>
                   </div>
                 </article>
