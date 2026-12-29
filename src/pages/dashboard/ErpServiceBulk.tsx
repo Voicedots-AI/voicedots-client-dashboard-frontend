@@ -1,6 +1,6 @@
 import {useEffect,useId,useRef,useState} from 'react';
 import {Download,Eye,Upload,X,FileSpreadsheet,Info} from 'lucide-react';
-import {emptyAcademicContext,type AcademicContext} from './ErpAcademicFilters';
+import {emptyAcademicContext,semesterFits,type AcademicContext} from './ErpAcademicFilters';
 
 
 type Call=<T,>(path:string,method?:string,body?:unknown)=>Promise<T>;
@@ -15,12 +15,12 @@ export default function ErpServiceBulk({module,heading,description,call,writable
  function closeUpload(){if(busy)return;setUpload(false);setFile(null);setUploadError('');reset();}
  function reportError(message:string){setUploadError(message);onError(message);}
  useEffect(()=>{let live=true;setCatalogLoading(true);const names=['departments','years','batches','sections','semesters'];void Promise.allSettled(names.map(async name=>(await call<{items:Option[]}>(`/api/college/erp/catalog/${name}`)).items)).then(results=>{if(!live)return;const failed:string[]=[];const loaded:Record<string,Option[]>={};results.forEach((result,index)=>{if(result.status==='fulfilled')loaded[names[index]]=result.value;else failed.push(names[index]);});setCatalog(loaded);setFailedCatalogs(failed);setCatalogLoading(false);});return()=>{live=false};},[call,catalogRevision]);
- const semesters=(catalog.semesters||[]).filter(s=>s.academic_year_id===context.academic_year_id);
+ const semesters=(catalog.semesters||[]).filter(s=>s.academic_year_id===context.academic_year_id&&semesterFits(s,context.batch_id,context.department_code)).sort((a,b)=>Number(a.number)-Number(b.number));
  const simpleUpload=['attendance','internal-marks','semester-marks'].includes(module);
  const contextReady=Boolean(context.department_code&&context.academic_year_id&&context.batch_id&&context.semester_id);
  const semesterRequired=['attendance','internal-marks','semester-marks','timetable'].includes(module);
  const department=catalog.departments?.find(d=>d.code===context.department_code);
- const batches=(catalog.batches||[]).filter(b=>(catalog.sections||[]).some(s=>s.batch_id===b.id&&s.department_code===context.department_code)||(b.program_code&&b.program_code===department?.program));
+ const batches=(catalog.batches||[]).filter(b=>(catalog.sections||[]).some(s=>s.batch_id===b.id&&s.department_code===context.department_code)||(b.program_code&&b.program_code===department?.program)).filter(b=>{const chosen=semesters.find(s=>s.id===context.semester_id);return !chosen||semesterFits(chosen,String(b.id),context.department_code);});
  function reset(){setRows([]);setBatch('');setUploadColor('');setSelected([]);setCategory('');setConfirmSkip(false);setNotice('');setOffset(0);}
  async function download(template=false){setBusy(true);setUploadError('');onError('');try{const templateQuery=new URLSearchParams({template:'true',...Object.fromEntries(Object.entries(context).filter(([,value])=>Boolean(value)))}).toString();const blob=await call<Blob>(`/api/college/erp/records/${module}/download${template?`?${templateQuery}`:downloadQuery?`?${downloadQuery}`:''}`);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`${module}-${template?'template':'records'}.xlsx`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){reportError((e as Error).message);}finally{setBusy(false);}}
  async function preview(){if(!file)return;setBusy(true);setUploadError('');onError('');reset();try{const body=new FormData();body.append('file',file);Object.entries(context).forEach(([key,value])=>body.append(key,value));const data=await call<{batch_id:string;upload_color:string;rows:Row[]}>(`/api/college/erp/records/${module}/preview`,'POST',body);setRows(data.rows);setBatch(data.batch_id);setUploadColor(data.upload_color);setSelected(data.rows.filter(r=>r.status==='valid').map(r=>r.id));}catch(e){reportError((e as Error).message);}finally{setBusy(false);}}
