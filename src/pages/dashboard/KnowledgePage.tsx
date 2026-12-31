@@ -183,7 +183,7 @@ export default function KnowledgePage({ iq = false }: { iq?: boolean }) {
       )}
 
       {iq && !loading ? (
-        <KnowledgeIQPanel documents={documents} />
+        <KnowledgeIQPanel onDocuments={setDocuments} />
       ) : section === "qa" ? (
         <KnowledgeQA />
       ) : section !== "documents" ? (

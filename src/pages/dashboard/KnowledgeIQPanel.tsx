@@ -24,12 +24,14 @@ const TONES: Record<string, string> = {
   "Up to date": "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
 };
 
-// PDF, Word, Excel and Images stay listed while empty; uploading them is not built yet.
+// Every type stays listed while empty. Uploaded media is typed by its MIME type.
 const TYPES: [string, LucideIcon, string[]][] = [
   ["Text", FileText, ["txt", "md"]], ["PDF", FileText, ["pdf"]], ["Word", FileText, ["doc", "docx"]],
-  ["Excel", FileSpreadsheet, ["xls", "xlsx"]], ["Images", ImageIcon, ["png", "jpg", "jpeg"]], ["Video", PlayCircle, ["video"]],
+  ["Excel", FileSpreadsheet, ["xls", "xlsx", "sheet"]], ["Images", ImageIcon, ["png", "jpg", "jpeg", "image"]], ["Video", PlayCircle, ["video"]],
 ];
 
+const mediaKind = (v: KnowledgeVideo) =>
+  v.mime_type.startsWith("video/") ? "video" : v.mime_type.startsWith("image/") ? "image" : v.mime_type === "application/pdf" ? "pdf" : "sheet";
 const titleOf = (filename: string) => filename.replace(/\.[^.]+$/, "").replace(/^[a-z0-9]+_/i, "").replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 const shortDate = (value: string, year = false) => new Date(value).toLocaleDateString("en-US", { month: "short", day: "2-digit", ...(year ? { year: "numeric" } : {}) });
 const Pill = ({ children }: { children: string }) => <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium ${TONES[children] ?? ""}`}>{children}</span>;
@@ -77,9 +79,9 @@ function weekly(daily: KnowledgeReport["daily"]) {
   return [...weeks.values()];
 }
 
-type Loaded = { report: KnowledgeReport; videos: KnowledgeVideo[]; now: number };
+type Loaded = { report: KnowledgeReport; documents: KnowledgeDocument[]; videos: KnowledgeVideo[]; now: number };
 
-export default function KnowledgeIQPanel({ documents }: { documents: KnowledgeDocument[] }) {
+export default function KnowledgeIQPanel({ onDocuments }: { onDocuments: (documents: KnowledgeDocument[]) => void }) {
   const [data, setData] = useState<Loaded | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -88,21 +90,23 @@ export default function KnowledgeIQPanel({ documents }: { documents: KnowledgeDo
 
   const load = useCallback(async () => {
     try {
-      const [report, videos] = await Promise.all([knowledgeIQ.report(7), knowledgeAPI.listVideos()]);
-      setData({ report, videos, now: Date.now() });
+      const [report, videos, { documents }] = await Promise.all([knowledgeIQ.report(7), knowledgeAPI.listVideos(), knowledgeAPI.listDocuments()]);
+      onDocuments(documents);
+      setData({ report, documents, videos, now: Date.now() });
       setError("");
     } catch {
       setError("KnowledgeIQ couldn't be loaded. Please try again.");
     }
-  }, []);
+  }, [onDocuments]);
 
   const running = data?.report.run?.status === "running";
   const waitingCalls = (data?.report.queue.pending ?? 0) > 0;
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
-    if (!running && !waitingCalls) return;
-    const timer = window.setInterval(() => void load(), running ? 4000 : 15000);
-    return () => window.clearInterval(timer);
+    const refresh = () => { if (!document.hidden) void load(); };
+    const timer = window.setInterval(refresh, running ? 4000 : waitingCalls ? 15000 : 60000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", refresh); };
   }, [running, waitingCalls, load]);
 
   const call = async (work: () => Promise<unknown>, failure: string) => {
@@ -126,14 +130,14 @@ export default function KnowledgeIQPanel({ documents }: { documents: KnowledgeDo
     );
   }
 
-  const { report, videos, now } = data;
+  const { report, documents, videos, now } = data;
   const analysed = report.calls_analysed > 0;
   const match = (...values: string[]) => values.join(" ").toLowerCase().includes(query.trim().toLowerCase());
   const ageOf = (date: string | null) => (date ? (now - new Date(date).getTime()) / DAY : 0);
 
   const assets = [
     ...documents.map((d) => ({ ext: d.filename.split(".").pop()!.toLowerCase(), age: ageOf(d.updated_at) })),
-    ...videos.map((v) => ({ ext: "video", age: ageOf(v.created_at) })),
+    ...videos.map((v) => ({ ext: mediaKind(v), age: ageOf(v.created_at) })),
   ];
   const sources = TYPES.map(([name, icon, extensions]) => {
     const ages = assets.filter((a) => extensions.includes(a.ext)).map((a) => a.age);
@@ -144,7 +148,7 @@ export default function KnowledgeIQPanel({ documents }: { documents: KnowledgeDo
     };
   });
 
-  const videoText = videos.filter((v) => v.active).map((v) => `${v.title} ${v.keywords}`.toLowerCase());
+  const videoText = videos.filter((v) => v.active && mediaKind(v) === "video").map((v) => `${v.title} ${v.keywords}`.toLowerCase());
   const gaps = report.topics.filter((t) => !videoText.some((v) => v.includes(t.topic.toLowerCase())));
   const aged = documents.map((d) => {
     const age = ageOf(d.updated_at);
